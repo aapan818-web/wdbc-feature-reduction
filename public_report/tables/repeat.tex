@@ -1,0 +1,15 @@
+\par\begingroup\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+模型 & 平均 AUC [Q1, Q3] & 漏判数 [Q1, Q3] & 误报数 [Q1, Q3] \tabularnewline
+\midrule
+LR30 & 0.9935 [0.9931, 0.9951] & 9.00 [8.00, 9.00] & 4.50 [4.00, 5.25] \tabularnewline
+LR10 & 0.9849 [0.9843, 0.9856] & 14.50 [14.00, 15.00] & 9.00 [8.00, 11.00] \tabularnewline
+LR5 & 0.9848 [0.9842, 0.9853] & 16.00 [15.00, 17.00] & 10.50 [9.00, 11.00] \tabularnewline
+\bottomrule
+\end{tabular*}\par
+\endgroup
+\noteText{各项均列出 20 轮的中位数及第 1、第 3 四分位数。每轮 AUC 取五折均值，错误数为五折验证记录的合计。}

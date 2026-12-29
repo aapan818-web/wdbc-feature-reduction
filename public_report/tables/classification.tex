@@ -1,17 +1,17 @@
-\begin{center}
+\par\begingroup\centering
 \small
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.25}
-\begin{tabular}{lrrrrr}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-模型 & 灵敏度 & 特异度 & 精确率 & F1 & 准确率 \tabularnewline
+模型 & 漏判 FN & 误报 FP & 灵敏度（\%） & 特异度（\%） \tabularnewline
 \midrule
-DUMMY & 0.000 & 1.000 & 未定义 & 0.000 & 0.632 \tabularnewline
-LR30 & 0.929 & 0.986 & 0.975 & 0.951 & 0.965 \tabularnewline
-LR10 & 0.905 & 0.986 & 0.974 & 0.938 & 0.956 \tabularnewline
-LR5 & 0.929 & 0.986 & 0.975 & 0.951 & 0.965 \tabularnewline
-RF30 & 0.905 & 1.000 & 1.000 & 0.950 & 0.965 \tabularnewline
+DUMMY & 42 & 0 & 0.0 (0.0--8.4) & 100.0 (94.9--100.0) \tabularnewline
+LR30 & 3 & 1 & 92.9 (81.0--97.5) & 98.6 (92.5--99.8) \tabularnewline
+LR10 & 4 & 1 & 90.5 (77.9--96.2) & 98.6 (92.5--99.8) \tabularnewline
+LR5 & 3 & 1 & 92.9 (81.0--97.5) & 98.6 (92.5--99.8) \tabularnewline
+RF30 & 4 & 0 & 90.5 (77.9--96.2) & 100.0 (94.9--100.0) \tabularnewline
 \bottomrule
-\end{tabular}
-\end{center}
-{\footnotesize 阈值均为 0.5。无阳性预测时精确率未定义，表中明确标出；F1 依实际评价实现报告。}
+\end{tabular*}\par
+\endgroup
+\noteText{灵敏度为恶性记录中判对的比例，特异度为良性记录中判对的比例。}

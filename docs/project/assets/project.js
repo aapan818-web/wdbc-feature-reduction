@@ -1,23 +1,37 @@
-
 (() => {
   'use strict';
-  const result = window.PROJECT_RESULTS;
-  if (!result || !result.models) return;
-  const fmt = (v, n=3) => v == null ? '未定义' : Number(v).toFixed(n);
-  const text = (id, value) => { const el = document.getElementById(id); if(el) el.textContent = value; };
+  const data = window.PROJECT_RESULTS;
+  if (!data || !data.models) return;
+  const models = ['LR5', 'LR10', 'LR30'];
+  const setText = (id, text) => { document.getElementById(id).textContent = text; };
+  const buttons = [...document.querySelectorAll('button[data-model]')];
+  const fmt = (v,n=4) => Number(v).toFixed(n);
+  const percent = v => fmt(100 * v,1) + '%';
   function show(id) {
-    const model = result.models[id];
-    if(!model || !['LR5','LR10','LR30'].includes(id)) return;
-    const t=model.test, c=model.cv;
-    document.querySelectorAll('[data-model]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === id)));
+    if (!models.includes(id)) return;
+    const {test:t,cv,features} = data.models[id];
+    const split = data.split.test;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === id)));
     document.querySelectorAll('[data-model-row]').forEach(r => r.classList.toggle('model-current',r.dataset.modelRow===id));
-    text('model-status',`当前展示 ${id}：${model.k} 个特征。开发集 CV AUC ${fmt(c.mean_auc)} ± ${fmt(c.sd_auc)}。`);
-    text('metric-auc',fmt(t.auc));text('metric-auc-ci',`95% CI [${fmt(t.auc_ci_low)}, ${fmt(t.auc_ci_high)}]`);
-    text('metric-sensitivity',fmt(t.sensitivity));text('metric-specificity',fmt(t.specificity));text('metric-errors',`${t.fn} / ${t.fp}`);
-    for(const cell of ['tn','fp','fn','tp']) text('cm-'+cell,t[cell]);
-    const list=document.getElementById('feature-list');list.replaceChildren();
-    for(const f of model.features){const item=document.createElement('span');item.className='feature-token';item.textContent=f;list.appendChild(item);}
+    setText('model-status', id + '　开发集五折 AUC ' + fmt(cv.mean_auc) + ' ± ' + fmt(cv.sd_auc));
+    setText('metric-auc',fmt(t.auc));
+    setText('metric-auc-ci','95% CI ['+fmt(t.auc_ci_low)+', '+fmt(t.auc_ci_high)+']');
+    setText('metric-sensitivity',percent(t.sensitivity));
+    setText('metric-specificity',percent(t.specificity));
+    setText('sensitivity-n', '识别恶性 '+t.tp+' / '+split.malignant);
+    setText('specificity-n','识别良性 '+t.tn+' / '+split.benign);
+    setText('metric-errors',t.fn+' / '+t.fp);
+    setText('reading','在 '+split.n+' 条记录中判对 '+(t.tp+t.tn)+' 条，准确率为 '+percent(t.accuracy)+'。');
+    for (const key of ['tn','fp','fn','tp']) setText('cm-'+key,t[key]);
+    const list=document.getElementById('feature-list');
+    list.replaceChildren(...features.map(f => {
+      const el=document.createElement('span');
+      el.className='feature-token';
+      el.title=f;
+      el.textContent=data.feature_labels[f];
+      return el;
+    }));
   }
-  document.querySelectorAll('[data-model]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.model)));
-  const initial=document.querySelector('[data-model][aria-pressed="true"]');if(initial)show(initial.dataset.model);
+  buttons.forEach(b => b.addEventListener('click',()=>show(b.dataset.model)));
+  show(data.default_model);
 })();

@@ -1,22 +1,31 @@
 {
   "status": "passed",
-  "method": "Full second execution from preserved raw data with unchanged configuration",
+  "method": "Fresh execution using raw inputs and no saved predictions, followed by independent checks",
   "csv_tables_bitwise_identical": [
     "auc_comparisons.csv",
+    "classification_intervals.csv",
     "cv_fold_assignments.csv",
     "cv_fold_metrics.csv",
     "cv_selected_features.csv",
+    "development_f_scores.csv",
+    "discordant_cases.csv",
     "feature_selection_frequency.csv",
     "final_selected_features.csv",
     "group_comparisons.csv",
     "logistic_coefficients.csv",
     "model_cv_summary.csv",
     "model_test_metrics.csv",
+    "repeated_cv_folds.csv",
+    "repeated_cv_rounds.csv",
+    "repeated_selection.csv",
     "sample_counts.csv",
+    "selected_correlations.csv",
     "spearman_correlations.csv",
     "test_bootstrap_auc.csv"
   ],
+  "original_13_primary_tables_unchanged": true,
   "summary_equal_except_run_timestamps": true,
   "original_course_data_hash_matches": true,
-  "limitations": "PDF internal timestamps and runtime manifests are expected to change; this checks numerical repeatability, not external validity."
+  "test_predictions_identical": true,
+  "split_assignments_identical": true
 }

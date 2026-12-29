@@ -1,7 +1,8 @@
 {
-  "code_cells_executed_with_python": 12,
-  "backend": "Agg",
-  "outputs_unchanged": true,
-  "notebook_file_has_no_fabricated_execution_outputs": true,
-  "scope": "Sequential Python execution; notebook-editor rendering not tested"
+  "code_cells": 10,
+  "inline_images": 3,
+  "engine": "nbclient with ipykernel",
+  "no_processed_data_or_saved_models": true,
+  "source_sha256": "3e82b9097fbeca9865ad286f2681653ce7140185061b955e698b649682a7e2ad",
+  "status": "passed"
 }

@@ -1,2 +1,2 @@
-# PDF inspection for report source packaging; analysis dependencies are separate.
-pypdf==6.21.2
+# PDF text and identity checks for packaging.
+pypdfium2==5.13.0

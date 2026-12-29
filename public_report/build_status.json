@@ -3,9 +3,7 @@
   "visibility": "public",
   "author": "潘冠宇",
   "pending": [],
-  "compilation": "passed: Tectonic 0.17.0; PDF rendering and numeric/source checks complete",
-  "source_summary_sha256": "0504eefdd1b48e9e2cf06b1e57c53ed2df3395154fac20d5f0763344aab86209",
-  "pdf_sha256": "f1582502cc99f365b4871c177dbd5c7eb759d0e5a531f2dbfb3a555986cc48a9",
-  "qa_file": "qa.json",
-  "submission_ready": false
+  "compilation": "Local Tectonic: built and recompiled from ZIP. See qa.json.",
+  "source_summary_sha256": "f9009d6ca0710653347f394594e27d146f7da028fff1d831cea80455f8e2fd68",
+  "pages": 8
 }

@@ -1,89 +1,77 @@
 {
   "visibility": "public",
   "archive": "overleaf_source.zip",
-  "archive_sha256": "3c58bf4fa6a9e4441d703faae891a4bcb2571da9d0140fe6641f4301625e3696",
-  "compiled_pdf_sha256": "f1582502cc99f365b4871c177dbd5c7eb759d0e5a531f2dbfb3a555986cc48a9",
-  "pdf_pages": 13,
+  "archive_sha256": "4c3be9aa268e6decbf756fe746aec9d814e8109680cd4a195aa8dc389e9de4c3",
+  "compiled_pdf_sha256": "01a0ccd98c254ac528fe859097eecf45848dcfbb3b9ef6fa9f7715a13638f129",
+  "pdf_pages": 8,
   "entries": [
     {
       "path": "README.md",
-      "sha256": "019475ba6b07947444171582228e5bc1e4f8a3599d803dead8667178d94aace3"
-    },
-    {
-      "path": "figures/auc_differences.pdf",
-      "sha256": "947d55c8938c757e7cac4e466b9056860c355b8a5ce81b109821b07a2852334a"
+      "sha256": "e4a6df047983ec8539095e913832a9bb6241c7701aa3de72ebfe1e451e7a1726"
     },
     {
       "path": "figures/feature_distributions.pdf",
-      "sha256": "21c2510e91d9b4b721335ac74456d8281eaa73d046d6ddf0cd8c2e0b24c56f7f"
+      "sha256": "2ccaca3dd8c7a381aa32dec258c33c14f1f1fad7687583ec3b8bcd689e9f66db"
     },
     {
-      "path": "figures/logistic_coefficients.pdf",
-      "sha256": "8bfa617135c33b2fc950f19a1e871f250ac01d97c1791d08030edc625656f61f"
+      "path": "figures/paired_scores.pdf",
+      "sha256": "26a7fa04740914cb8e6c59101a7881dd83bc54dc87f706a8c7ee4b35f282ea27"
     },
     {
-      "path": "figures/model_performance.pdf",
-      "sha256": "31651440dac3d4582feb8f9e7219ae1f27c797b36498432da4d3ae0ae0a7ed37"
+      "path": "figures/repeated_cv.pdf",
+      "sha256": "ef18fc46788edf65df757475c4069b79b8c5f8c82069c20aeb9f2eaadd717880"
     },
     {
-      "path": "figures/selection_frequency.pdf",
-      "sha256": "02fc5430682cc6897384f94729f9746a462c00747ddefa5142aec3a7e7c6f162"
-    },
-    {
-      "path": "figures/spearman_heatmap.pdf",
-      "sha256": "7a4222bbd5792226d1bc4bff7e980b710d0cc78ffbba3849804f754fb00878d7"
+      "path": "figures/retained_features.pdf",
+      "sha256": "76da0dc5f18282bb52873681933f3675bd106088c38c10fb7974fa46222ebd02"
     },
     {
       "path": "figures/test_roc.pdf",
-      "sha256": "bb25373b818c81041c51b58fa94669b91ef605792b80e85e0512828f0dc9dd5f"
+      "sha256": "05af952012433f36f8028560fa4d6843ccca54d8d8b2be67276b8c53c6d4633d"
     },
     {
       "path": "main.tex",
-      "sha256": "06fbf0de0a9a307136a817fadacf311f9aa45ccfd05de68a6bf26ad2786f53ec"
+      "sha256": "b96bb12c27ef5b7139b454b3c477f93ecb792783c572d2d81ba47a868c4cedb9"
     },
     {
       "path": "references.bib",
-      "sha256": "ff0b19cbd8a252bbc1ef67d0adb5b0a1b42cee0f351aa23220f0fbd7dd5281f5"
+      "sha256": "86423288ea06432e8829f04f733cd6ac5008d2493c429a318809f1364b357cee"
     },
     {
       "path": "results_macros.tex",
-      "sha256": "f54b78d8fd579a479eb628ce21b9061805dea41d28dba187f304ec584f499bd3"
+      "sha256": "d2e2060dd30a37bf478c2c7126e8624c3309697b8f9258cf7997f590cc040e85"
     },
     {
       "path": "tables/classification.tex",
-      "sha256": "7d8901e77837d4c3075a95cbad8cd7d2b5702d344c20a9935df6e36ae57a0417"
+      "sha256": "a71d35912aeed7073fc573ea2e0fcd2066e6353289798e3484e0bcd11e9870a4"
     },
     {
       "path": "tables/confusion.tex",
-      "sha256": "a33e45c4afd57fda63074847f347b10a4afe1032b681b6e0c17276cb1eb102e4"
+      "sha256": "feb9cd2b5231cb31aaa3d5def8136125c3044d9a7cd2ef56bd2d0aee8ca791f2"
     },
     {
       "path": "tables/differences.tex",
-      "sha256": "1efae21bded19680949e8e7901322c7fef18bf62b29b46c4ecd54278ba18b071"
+      "sha256": "bc61cece3691b59fe2cdedf7031b1d36a939da268760b43bdeb409f53e09c95f"
     },
     {
-      "path": "tables/features.tex",
-      "sha256": "3e3e5dd98831c340342b654f57b7216d8bc009a164634bb90674e43fec03a189"
+      "path": "tables/effects.tex",
+      "sha256": "8c1498f93e6ce269325edff6b2432a3eddddb7e8502b64173aceb889d143bca9"
     },
     {
       "path": "tables/performance.tex",
-      "sha256": "14dfbd81d4a9b4078d01523d622ec345b780146080eb670cfd158d94ea24e104"
+      "sha256": "4f2334378fbd6080d47f3e6d40d86e1e8350883ed84fe14c1b4bc4c0cf0147ca"
     },
     {
-      "path": "tables/quality.tex",
-      "sha256": "b063e741fcc62fd03c6a4d3d4c7454778b27d5b7b43c238dd4cdef9a42945197"
+      "path": "tables/repeat.tex",
+      "sha256": "f7bcbf80d205c37b35e61bddef7bf5cd532eb837b3f9f626457ae22e62a297d5"
     },
     {
       "path": "tables/sample.tex",
-      "sha256": "399c3f0f14598c4c88eeecf453ae97458cb854181b396371c435ee9e42f5d029"
+      "sha256": "e10dbeb3dc727f0ebe62bc8e9ca0b6582c7a6059cb392a6a29ed6986fb9959d3"
     },
     {
       "path": "tables/statistics.tex",
-      "sha256": "4ca5ff8a07581caf14a6ce4d2089a43088236985edacaa1fc4756eb06a602ba5"
-    },
-    {
-      "path": "tables/versions.tex",
-      "sha256": "6023b009e1d7cdb5ddb650c752f3e5cb2fb06cf2bacb7b8f2445ad920351e1e7"
+      "sha256": "3f9f205168ea62240f7fdd3a02b6cf91e15c5aeb092f9ab11147cc21eb2eb1b6"
     }
   ],
   "source_only": true,

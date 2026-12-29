@@ -1,0 +1,170 @@
+% !TEX program = xelatex
+\documentclass[UTF8,fontset=fandol,zihao=-4]{ctexart}
+\usepackage[a4paper,left=23mm,right=23mm,top=23mm,bottom=22mm,headheight=16pt]{geometry}
+\usepackage{lmodern,amsmath,booktabs,array,graphicx,caption,xcolor,fancyhdr,xurl,hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\definecolor{ink}{HTML}{18364A}
+\definecolor{teal}{HTML}{086654}
+\definecolor{muted}{HTML}{405A69}
+\definecolor{paper}{HTML}{EFF5F4}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={乳腺肿块良恶性分类中的特征减量},pdfdisplaydoctitle=true}
+\ctexset{section={format=\raggedright\heiti\zihao{3}\color{ink},beforeskip=3pt,afterskip=10pt},
+ subsection={format=\raggedright\heiti\zihao{4}\color{teal},beforeskip=10pt,afterskip=4pt}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}Python 编程\quad 2026 秋}
+\fancyhead[R]{\small\color{muted}WDBC\quad 乳腺肿块良恶性分类}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\linespread{1.12}
+\raggedbottom
+\captionsetup{hypcap=false,font=small,labelfont=bf,labelsep=quad,skip=4pt}
+\newcommand{\tabtitle}[1]{\par\smallskip\noindent\begin{minipage}{\linewidth}\captionof{table}{#1}\end{minipage}\par\nobreak}
+\newcommand{\chart}[3]{\par\smallskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=#2\linewidth]{figures/#1.pdf}\captionof{figure}{#3}\end{minipage}\par}
+\newcommand{\takeaway}[1]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{9pt}%
+\colorbox{paper}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{ink}#1}}\endgroup\par\medskip}
+\newcommand{\noteText}[1]{\par\vspace{2pt}\noindent{\small\color{muted}#1\par}}
+\input{results_macros.tex}
+\begin{document}
+{\color{teal}\sffamily\small\noindent PYTHON \quad / \quad DATA ANALYSIS \hfill 2026 年秋季课程报告\par}
+\vspace{9pt}
+{\heiti\zihao{2}\color{ink}\noindent 乳腺肿块良恶性分类中的特征减量\par}
+{\heiti\zihao{4}\color{teal}\noindent 从 30 个细胞核特征减到 5 个，哪些判断发生了变化？\par}
+\vspace{5pt}
+\noindent\AuthorName{}@@IDENTITY@@\par
+\smallskip
+\noindent\textcolor{teal}{\heiti 个人主页}\quad\HomepageURL\par
+\noindent\textcolor{teal}{\heiti 项目展示}\quad\ProjectURL\par
+\medskip
+\section*{摘要}
+本研究使用 WDBC 的 \TotalN{} 条乳腺肿块记录，比较使用 30、10 和 5 个细胞核特征的逻辑回归模型。三种模型使用相同的数据划分和参数，特征筛选在每折训练集内完成。
+
+在 \TestN{} 条测试记录中，30 特征和 5 特征模型的 AUC 分别为 \LRFullAUC{} 和 \LRFiveAUC{}。两者均漏判 \LRFullFN{} 条恶性记录、误报 \LRFullFP{} 条良性记录，但错判对象完全不同。在开发集补充进行的 \Rounds{} 轮五折交叉验证中，5 特征模型每轮的平均 AUC 均低于 30 特征模型，两者每轮漏判数的中位数分别为 \FiveMiss{} 和 \FullMiss{}。
+\takeaway{\heiti 主要发现\quad 5 个特征保留了大部分排序信息。若优先考虑在不同分折下识别恶性样本的表现，本次分析支持保留 30 个特征。}
+\section{数据来源与研究设计}
+威斯康星乳腺癌诊断数据集（WDBC）以乳腺肿块为记录单位。研究者从细针穿刺样本的数字图像提取细胞核特征，并记录良性（B）或恶性（M）标签\cite{uci}。半径、周长和面积都反映大小，多个输入可能包含相近信息。为考察删减特征的影响，本研究同时比较模型的排序能力、分类错误和筛选结果。
+\tabtitle{分层抽样后的记录构成}
+\input{tables/sample.tex}
+\smallskip\noindent 以恶性为正类。开发集用于统计分析、拟合与模型选择，测试集用于比较最终模型。两者按标签分层随机划分，随机种子为 42。
+\clearpage
+\section{从原始数据到预测模型}
+\subsection{读取与质量检查}
+课程提供的 \path{wdbc.csv} 没有表头。用 \texttt{pandas.read\_csv} 读取时设置 \texttt{header=None}，将前两列分别命名为 ID 和诊断标签。其余 30 列依次记录 10 种属性的均值、标准误和最大三个观测值的均值。下文将最后一种摘要简称为“高值”（\texttt{worst}）。
+
+读取后共得到 \TotalN{} 行、32 列。对照 \path{wdbc.names} 核对字段顺序和类别数，未发现缺失值、无穷值、重复 ID、重复特征行或常量列。保留全部记录，将 B、M 编码为 0、1。ID 用于核对划分与预测，输入矩阵只包含 30 个数值特征。
+\begingroup\small
+\begin{verbatim}
+raw = pd.read_csv(path, header=None, dtype={0: str, 1: str})
+raw.columns = ["id", "diagnosis"] + FEATURES
+X = raw[FEATURES].apply(pd.to_numeric, errors="raise")
+y = raw["diagnosis"].map({"B": 0, "M": 1})
+\end{verbatim}
+\endgroup
+\subsection{在每个训练折内完成标准化和筛选}
+开发集按类别分成五折，每次用 364 条记录训练、91 条验证。所有模型共用同一组分折。逻辑回归先按训练部分的均值和标准差计算 $z=(x-\mu)/\sigma$，再按单变量方差分析的 $F$ 值选取特征\cite{sklearnpitfalls,selectkbest}。例如，在完整开发集重拟合时，平均半径的均值为 \RadiusMean{}，标准差为 \RadiusSD{}。测试记录沿用这两个数值。
+
+\noindent\textcolor{teal}{\heiti 核心代码}\quad{\small 以一折训练和验证为例，$k$ 取 5、10 或 30。}
+\begingroup\small
+\begin{verbatim}
+model = Pipeline([
+    ("scaler", StandardScaler()),
+    ("selector", SelectKBest(f_classif, k=k)),
+    ("classifier", LogisticRegression(**cfg["logistic_regression"]))
+])
+model.fit(X_dev.iloc[train], y_dev.iloc[train])
+score = model.predict_proba(X_dev.iloc[valid])[:, 1]
+\end{verbatim}
+\endgroup
+验证集只调用训练好的管道。若先用全部开发记录筛选特征，验证样本的标签就会参与决定哪些列进入模型。
+\subsection{模型与评价规则}
+三种逻辑回归记为 LR30、LR10 和 LR5，均使用 L2 正则化，$C=1$，求解器为 \texttt{lbfgs}，最多迭代 2,000 次。另设两种参照，DUMMY 对所有样本给出相同的训练集恶性比例，RF30 用全部特征构建含 200 棵树的随机森林，最大深度为 4，每个叶节点至少含 5 条记录。
+
+以受试者工作特征曲线下面积（ROC-AUC，简称 AUC）衡量排序能力。按开发集五折平均 AUC 选择逻辑回归方案，同分时优先保留较少特征。随后在完整开发集重拟合各模型。测试时以连续分数计算 AUC，将分数不低于 0.5 的记录判为恶性，并据此统计漏判和误报。
+\clearpage
+\section{单个特征能区分良恶性吗？}
+\subsection{组间差异与分布重叠}
+在开发集中，预先选取平均半径、平均纹理和平均平滑度，分别反映大小、灰度变化与轮廓的局部变化。以记录为分析单位，将两组记录按独立样本处理。因研究关注两组取值的相对高低，采用双侧 Mann--Whitney $U$ 检验，对三项检验的 $P$ 值作 Holm 校正\cite{mannwhitney}。
+\tabtitle{开发集良性组（$n=\DevelopmentB$）和恶性组（$n=\DevelopmentM$）的特征分布}
+\input{tables/statistics.tex}
+\chart{feature_distributions}{0.98}{开发集特征分布。点表示单条记录，箱体为四分位距，箱内横线为中位数。B 和 M 分别代表良性和恶性。}
+
+三项特征的恶性组取值均倾向于更高，平均半径的差异最大。为比较不同量纲的特征，以恶性组为第一组，计算秩二列相关 $r_{\rm rb}=2U_M/(n_Mn_B)-1$。在两组内分别进行 \BootstrapN{} 次有放回抽样，以第 2.5 和 97.5 百分位数估计区间。
+\tabtitle{三项组间比较及效应量}
+\input{tables/effects.tex}
+\takeaway{随机从两组各取一条记录，恶性记录平均半径更大的概率估计为 \RadiusWins{}\%（同值计半）。即便单项区分度较高，图 1 仍显示两组存在重叠。}
+完整开发集按 $F$ 值排序时，平均半径、纹理和平滑度分别排第 \RadiusRank{}、\TextureRank{} 和 \SmoothRank{}。三项组间差异均有统计学意义，却都未进入前五。
+\clearpage
+\section{模型比较与测试结果}
+\subsection{开发集和测试集给出不同的排序}
+开发集五折平均 AUC 最高的逻辑回归是 \DefaultModel{}。LR5 与 LR10 的平均 AUC 接近，两者的折间波动均大于 LR30。测试集上，LR10 的 AUC 最高，三个逻辑回归模型的差距缩小。
+\tabtitle{五种模型的交叉验证与测试结果}
+\input{tables/performance.tex}
+\chart{test_roc}{0.88}{测试集 ROC 曲线。左图展示全范围，右图放大低假阳性率区域。}
+\subsection{AUC 相差多少？}
+\noindent 测试集的 \TestM{} 条恶性记录与 \TestB{} 条良性记录形成 \PairCount{} 对组合。三个逻辑回归模型均无同分对。LR30、LR10 和 LR5 分别有 \InvFull{}、\InvTen{} 和 \InvFive{} 对把良性分数排在恶性之前。LR5 与 LR30 只差一个错序对，AUC 相差约 $1/3024$。
+\tabtitle{减量方案相对于 LR30 的测试 AUC 差值}
+\input{tables/differences.tex}
+按类别分层，各模型共用同一批有放回抽样记录，重复 \BootstrapN{} 次。两个区间均跨零，仅反映固定模型的测试抽样变异，不能据此认定等效。
+\clearpage
+\section{固定阈值下，哪些记录被判错？}
+\subsection{灵敏度、特异度与错误计数}
+阈值为 0.5 时，LR10 虽然错序对最少，却比 LR30 多漏判一条恶性记录。AUC 衡量良恶性样本的相对排序，漏判数则取决于恶性分数是否落在阈值以下。
+\tabtitle{测试集分类表现。括号内为 Wilson 法计算的 95\% 置信区间}
+\input{tables/classification.tex}
+\noindent LR30 和 LR5 均正确识别 \TruePos{}/\TestM{} 条恶性记录，正确排除 \TrueNeg{}/\TestB{} 条良性记录。测试集中每多漏判一条，灵敏度就下降约 \OneMiss{} 个百分点。
+\subsection{错误总数相同，错判对象各异}
+逐条对照发现，两个模型共同判对 \BothRight{} 条，共同判错 \BothWrong{} 条，其余 \Discordant{} 条判断不同。LR5 纠正了 LR30 的 \LRFullFN{} 次漏判和 \LRFullFP{} 次误报，同时在另外 \OtherErrors{} 条记录上出错。
+\chart{paired_scores}{0.98}{两个模型分类不同的全部记录。左侧为原始文件行号和真实类别，方形与圆形分别表示 LR30 和 LR5 的恶性分数。}
+\takeaway{第 206 行的分数从 \NearFull{} 变为 \NearFive{}，两次判断都靠近阈值。第 101 行则从 \FarFull{} 降至 \FarFive{}。两条记录的真实标签均为恶性，分类变化的方向却相反。}
+\clearpage
+\section{换一组分折，结论还成立吗？}
+\subsection{开发集内的补充分析}
+为检查原五折结果对分折方式的敏感性，在原有 \DevelopmentN{} 条开发记录中另做 \Rounds{} 轮分层五折验证。每轮用相同分折比较三个模型，每折重新标准化、筛选和拟合。每条记录每轮只在验证折中计分一次。各轮沿用原模型参数和阈值。
+\chart{repeated_cv}{1}{左图每个点表示一轮五折平均 AUC 相对 LR30 的差值。右图给出每轮折外漏判数，相同计数水平错开。}
+\tabtitle{\Rounds{} 轮交叉验证的结果，每列按轮次汇总}
+\input{tables/repeat.tex}
+\noindent LR5 和 LR10 的五折平均 AUC 在 \Rounds{} 轮中均低于 LR30。LR5 相对 LR30 的每轮 AUC 差值中位数为 \DeltaMed{}。按每轮 \DevelopmentM{} 条恶性记录计算，LR5 的漏判数范围为 \FiveRange{} 条，LR30 为 \FullRange{} 条。
+\subsection{错误不重合是稳定现象吗？}
+原测试集中 LR5 与 LR30 没有共同错判的记录。在开发集的重复验证中，每轮两者共同判错 \SharedRange{} 条，中位数为 \SharedMed{} 条。可见，测试中观察到的“零重合”并未在其他分折中复现。
+\takeaway{这些轮次共用同一批开发记录，反映的是改变分折后的表现波动。表中的四分位数描述轮次间差异，不能把 \Rounds{} 轮当作 \Rounds{} 个独立队列。}
+\clearpage
+\section{减到 5 个特征后，保留了什么？}
+\subsection{特征选择与信息重复}
+LR10 保留半径、周长、面积、凹度和凹点数各自的均值与高值。LR5 保留三项大小指标和两项凹点数指标。原五折中有四项始终入选，另一个位置由平均周长与面积高值分别占据 4 次和 1 次。补充验证的 \FitCount{} 次拟合中，这两个特征分别入选 \PerimCount{} 次和 \AreaCount{} 次，其余四项始终入选。
+\chart{retained_features}{1}{左图为开发集上最终五项特征的 Spearman 相关系数。右图的编号与左图相同，另列出曾入选的面积高值。高值指三个最大值的均值。}
+半径高值与周长高值的秩相关系数为 \RhoHigh{}，平均周长与这两项的相关系数也都超过 0.97。按单变量 $F$ 值排序时，几个高度相关的特征可能同时排在前列。因此，五列输入并不代表五种独立信息。
+\subsection{讨论与结论}
+三种逻辑回归在测试集上都能较好地区分良恶性。LR5 把输入从 30 列减少到 5 列，测试 AUC 仅比 LR30 低 \AbsGap{}。但开发集反复分折后，LR30 的平均 AUC 持续更高，漏判也更少。这解释了为什么单看测试集上相同的错误总数，会低估简化模型的代价。
+
+本次按单变量得分选取特征，特征数量和组合随之一起变化。换用其他五项特征，分类表现可能不同。数据来自同一来源，测试集中仅有 \TestM{} 条恶性记录，跨机构表现仍需独立数据验证。
+\takeaway{\heiti 结论\quad 本次比较优先选择 LR30。若对输入数量有明确限制，LR5 可作为简化方案，但需要同时考虑重复验证中增加的漏判。}
+\clearpage
+\section{结果复现与补充指标}
+\subsection{从预测明细核对结果}
+项目使用 pandas 处理无表头数据，用 SciPy 和 statsmodels 完成组间比较、校正与区间估计，用 scikit-learn 建模并用 Matplotlib 绘图。以下命令在项目根目录运行，依次安装依赖、执行分析和独立核对预测。
+\begingroup\small
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python run_analysis.py
+python scripts/verify_results.py
+\end{verbatim}
+\endgroup
+\noindent\textcolor{teal}{\heiti 代码仓库}\quad\RepositoryURL\par
+\noindent 主分析的数据划分种子为 42，补充分折种子从 \FirstSeed{} 起依次递增。在 \path{notebooks/analysis.ipynb} 中可从原始记录重算组间差异、逐折预测与错误计数。
+\tabtitle{测试集混淆计数及补充分类指标}
+\input{tables/confusion.tex}
+\subsection*{AI 辅助说明}
+使用 Codex 辅助编写和检查 Python 代码、整理图表及修改报告。统计诊断代码参考 Scientific Agent Skills\cite{agentskills}。
+\begingroup
+\small
+\setlength{\bibsep}{3pt}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\endgroup
+\end{document}

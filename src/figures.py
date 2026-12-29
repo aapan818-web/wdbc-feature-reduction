@@ -54,7 +54,7 @@ def create_figures(root, dev, correlations, summary, cfg):
 
     with plt.rc_context(STYLE):
         # 预设三项变量：原始值全部显示，不删离群点。
-        fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.7), layout='constrained')
+        fig, axes = plt.subplots(1, 3, figsize=(7.55, 3.05), layout='constrained')
         rng = np.random.default_rng(cfg['plot_seed'])
         group_labels = ['Benign (B)', 'Malignant (M)']
         for ax, feature in zip(axes, cfg['descriptive_features']):
@@ -69,8 +69,8 @@ def create_figures(root, dev, correlations, summary, cfg):
                 x = cls + rng.uniform(-.13, .13, len(a))
                 ax.scatter(x, a, s=9, color=color, marker=marker, alpha=.38, linewidths=0, zorder=2)
             ax.set_xticks([0, 1], [f'B (n={len(values[0])})', f'M (n={len(values[1])})'])
-            ax.set(title=feature, ylabel='Recorded feature value')
-        fig.suptitle(f'Development-set feature distributions (n={len(dev)})', fontsize=13)
+            ax.set(title=feature.replace('mean_', 'Mean ').replace('_', ' '))
+
         export(fig, 'feature_distributions', 'Prespecified feature distributions',
                'Box plots and all observed development values for mean radius, texture and smoothness, separated by benign and malignant labels.',
                'data/processed/wdbc_labeled.csv + data/processed/split_assignments.csv',
@@ -92,45 +92,52 @@ def create_figures(root, dev, correlations, summary, cfg):
                'tables/spearman_correlations.csv', transformations=['Development records only; Spearman rank correlation'])
 
         model_ids = ['DUMMY', 'LR30', 'LR10', 'LR5', 'RF30']
-        fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.2), sharey=True, layout='constrained')
-        for idx, model_id in enumerate(model_ids):
+        # 主表保留 prior 基线。图中放大有特征的四个模型，显示所有折与区间。
+        fitted_ids = model_ids[1:]
+        fig, axes = plt.subplots(1, 2, figsize=(7.55, 2.75), sharey=True, layout='constrained')
+        limits=[1]
+        for idx, model_id in enumerate(fitted_ids):
             model = summary['models'][model_id]
             mean, sd = model['cv']['mean_auc'], model['cv']['sd_auc']
             fold_scores = model['cv']['fold_auc']
-            axes[0].scatter(idx + np.linspace(-.08, .08, len(fold_scores)), fold_scores,
-                            marker='.', color='#687D89', s=26, alpha=.7)
-            axes[0].errorbar(idx, mean, yerr=sd, color=COLORS[model_id], marker='o',
-                             capsize=4, linewidth=1.4, markersize=6)
+            axes[0].scatter(fold_scores, idx + np.linspace(-.16,.16,len(fold_scores)),
+                            color='#677E8B',s=12,alpha=.88)
+            axes[0].errorbar(mean,idx,xerr=sd,color=COLORS[model_id],marker='o',
+                             capsize=4,linewidth=1.5,markersize=5)
             test = model['test']
-            axes[1].errorbar(idx, test['auc'], yerr=np.array([[test['auc']-test['auc_ci_low']],
-                             [test['auc_ci_high']-test['auc']]]), color=COLORS[model_id],
-                             marker='s', capsize=4, linewidth=1.4, markersize=6)
+            axes[1].errorbar(test['auc'],idx,xerr=np.array([[test['auc']-test['auc_ci_low']],
+                             [test['auc_ci_high']-test['auc']]]),color=COLORS[model_id],
+                             marker='s',capsize=4,linewidth=1.5,markersize=5)
+            limits.extend([*fold_scores,mean-sd,mean+sd,test['auc_ci_low'],test['auc_ci_high']])
         for ax in axes:
-            ax.set_xticks(range(len(model_ids)), model_ids, rotation=20)
-            ax.set(ylim=(.45, 1.035), ylabel='ROC-AUC')
-            ax.axhline(.5, color='#808080', linestyle='--', linewidth=.8)
-            ax.grid(axis='y', alpha=.18)
-        axes[0].set_title('Development CV: mean ± SD (5 folds)')
-        axes[1].set_title(f'Test: conditional 95% bootstrap CI (n={summary["split"]["test"]["n"]})')
-        export(fig, 'model_performance', 'Prespecified model comparison',
-               'Five models compared on a common ROC-AUC scale. Left: individual validation-fold scores, mean and SD. Right: test AUC with fixed-model conditional percentile confidence intervals. SD is not a confidence interval.',
+            ax.set_yticks(range(len(fitted_ids)),fitted_ids)
+            ax.set(ylim=(len(fitted_ids)-.5,-.5), xlim=(min(limits)-.002,max(limits)+.002),xlabel='ROC-AUC')
+            ax.grid(axis='x',alpha=.25)
+        axes[0].set_title('Development  |  5 folds, mean ± SD',size=10)
+        axes[1].set_title('Test  |  AUC and 95% bootstrap CI',size=10)
+        export(fig,'model_performance','Model comparison, detail view',
+               'Four fitted models on a common expanded AUC scale. Prior-only baseline AUC 0.5 in full table. Left: five folds, mean and SD. Right: test AUC with percentile intervals.',
                'tables/model_cv_summary.csv + tables/cv_fold_metrics.csv + tables/model_test_metrics.csv',
-               'Left: sample SD across 5 correlated folds; right: 95% stratified percentile bootstrap, 1000 paired resamples; fixed models.')
+               'Left: sample SD across 5 correlated folds; right: 95% stratified percentile bootstrap, fixed models.')
 
-        fig, ax = plt.subplots(figsize=(6.6, 5.5), layout='constrained')
+        fig, axes = plt.subplots(1,2,figsize=(7.55,3.32),layout='constrained')
         styles = {'DUMMY': ':', 'LR30': '-', 'LR10': '--', 'LR5': '-.', 'RF30': (0, (3, 1, 1, 1))}
-        for model_id in model_ids:
-            model = summary['models'][model_id]
-            ax.plot(model['roc']['fpr'], model['roc']['tpr'], color=COLORS[model_id],
-                     linestyle=styles[model_id], linewidth=1.7,
-                     label=f'{model_id}: AUC {model["test"]["auc"]:.3f}')
-        ax.set(xlim=(-.015, 1.015), ylim=(-.015, 1.015), xlabel='False positive rate (1 - specificity)',
-               ylabel='True positive rate (malignant sensitivity)', title='ROC curves on the same held-out test records')
-        ax.legend(loc='lower right', frameon=True)
-        ax.set_aspect('equal', adjustable='box')
-        export(fig, 'test_roc', 'Held-out ROC curves',
-               'ROC curves for the five prespecified models, using malignant probabilities on identical test records. Color and line styles distinguish models.',
-               'predictions/test_predictions.csv', transformations=['Positive label M=1; ROC from continuous probabilities, not predicted classes'])
+        for ax in axes:
+            for model_id in model_ids:
+                model = summary['models'][model_id]
+                ax.plot(model['roc']['fpr'],model['roc']['tpr'],color=COLORS[model_id],
+                        linestyle=styles[model_id],linewidth=1.55,
+                        label=f'{model_id}   {model["test"]["auc"]:.4f}')
+            ax.grid(alpha=.16)
+            ax.set(xlabel='False positive rate')
+        axes[0].set(xlim=(-.012,1.012),ylim=(-.012,1.012),ylabel='True positive rate',title='A   Full ROC')
+        axes[0].legend(loc='lower right',frameon=False,fontsize=8)
+        axes[1].set(xlim=(-.002,.13),ylim=(.8,1.005), title='B   Upper-left detail')
+        axes[1].set_xticks([0,.03,.06,.09,.12])
+        axes[1].set_yticks([.80,.85,.90,.95,1])
+        export(fig,'test_roc','Held-out ROC curves',
+               'Full ROC for five models and detail of the upper-left region. Numeric AUC labels, line styles and colors identify models.',
+               'predictions/test_predictions.csv', transformations=['Positive label M=1; right panel expands FPR 0–0.13 and TPR 0.8–1.0.'])
 
         for model_id in model_ids:
             metric = summary['models'][model_id]['test']
@@ -178,7 +185,7 @@ def create_figures(root, dev, correlations, summary, cfg):
             # 避免固定范围剪裁；若系数超出，三个面板将统一扩展。
         bound=max(abs(r['coefficient']) for m in ['LR5','LR10','LR30'] for r in summary['models'][m]['coefficients'])
         for ax in axes:ax.set_xlim(-max(2.4,bound*1.15),max(2.4,bound*1.15))
-        fig.suptitle('Final development-fitted logistic coefficients; not causal effects',fontsize=13)
+        fig.suptitle('Standardized logistic coefficients on the development set',fontsize=13)
         export(fig,'logistic_coefficients','Standardized model coefficients',
                'Signed coefficients for the three final logistic models, each using its full-development-set scaler and selected features. Axes share a coefficient range. Coefficients describe model-conditional associations, not causal effects or uncertainty intervals.',
                'tables/logistic_coefficients.csv', transformations=['Input standardized using full development mean and SD; L2-regularized coefficients'])
@@ -211,5 +218,8 @@ def create_figures(root, dev, correlations, summary, cfg):
         export(fig,'diagnostic_qq','Development distribution diagnostics',
                'Six groupwise Q-Q plots for the three prespecified features. Deviations describe distribution shapes; they neither certify independence nor automatically select the hypothesis test.',
                'diagnostics.json + data/processed/wdbc_labeled.csv',transformations=['Development records only; no outlier deletion or test switching'])
+    from .comparison_figures import comparison_figures
+    with plt.rc_context(STYLE):
+        comparison_figures(root, summary, export, COLORS)
     (root/'outputs/figure_manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
     return manifest

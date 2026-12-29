@@ -190,7 +190,7 @@ def run(root):
                 'source_sha256': raw_hash, 'note': 'All model specifications frozen before fitting.'})
     versions = {name: metadata.version(name) for name in [
         'numpy', 'pandas', 'scipy', 'scikit-learn', 'statsmodels', 'matplotlib', 'seaborn', 'joblib', 'pillow']}
-    (root / 'requirements.txt').write_text('\n'.join(f'{k}=={v}' for k, v in versions.items()) + '\n', encoding='utf-8')
+    # 实际版本记录在运行清单，保留项目安装清单。
 
     # 读取无表头 CSV；ID 始终作为字符串，不进入 X。
     raw = pd.read_csv(raw_path, header=None, dtype={0: str, 1: str})
@@ -280,12 +280,19 @@ def run(root):
     model_results, probability_by_model, final_coefficients, final_features, frequency_rows = {}, {}, [], [], []
     all_predictions = pd.DataFrame({'row_index': test_idx, 'id': test.id.to_numpy(), 'true_label': y_test.to_numpy()})
     fit_start = utc_now()
+    ranking = []
     for model_id, estimator in models.items():
         fitted = fit_checked(clone(estimator), X_dev, y_dev)
         probability = positive_probability(fitted, X_test)
         probability_by_model[model_id] = probability
         metrics = evaluate(y_test, probability, cfg['threshold'])
         names = selected_names(fitted, model_id)
+        if model_id == 'LR5':
+            # 最终拟合中的单变量分数只用于描述。CV 始终在训练折内另行筛选。
+            scores = fitted.named_steps['selector'].scores_
+            ranking = [dict(rank=i+1, feature=FEATURES[j], f_score=float(scores[j]))
+                       for i,j in enumerate(np.argsort(-scores, kind='stable'))]
+            save_table(root, 'development_f_scores.csv', ranking)
         selected = cv_results[model_id]['selections']
         frequencies = [{'feature': feature, 'count': sum(feature in f for f in selected)} for feature in FEATURES]
         frequencies.sort(key=lambda r: (-r['count'], r['feature']))
@@ -355,7 +362,8 @@ def run(root):
         figures={key + '_png': 'figures/' + value + '.png' for key, value in [
             ('descriptives', 'feature_distributions'), ('correlation', 'spearman_heatmap'),
             ('performance', 'model_performance'), ('roc', 'test_roc'), ('selection', 'selection_frequency'),
-            ('coefficients', 'logistic_coefficients'), ('bootstrap', 'auc_differences')]},
+            ('coefficients', 'logistic_coefficients'), ('bootstrap', 'auc_differences'),
+            ('repeated', 'repeated_cv'), ('paired', 'paired_scores'), ('retained', 'retained_features')]},
         limitations=[
             '单一历史公开数据集的内部验证，不代表外部医院或现实筛查人群的表现。',
             '特征来自同类穿刺图像；减少模型输入不能推出减少检查或降低诊疗成本。',
@@ -371,6 +379,13 @@ def run(root):
                     'coefficients': 'tables/logistic_coefficients.csv', 'auc_comparisons': 'tables/auc_comparisons.csv'},
         provenance={'config_sha256': config_hash, 'frozen_selection_file': 'frozen_selection.json',
                     'frozen_at_utc': frozen_at, 'final_fit_started_at_utc': fit_start})
+    from .stability import repeat_development, compare_fixed_models
+    summary['statistics']['development_f_scores'] = ranking
+    summary['sensitivity_analysis'] = repeat_development(root, dev, cfg)
+    summary['paired_analysis'] = compare_fixed_models(root, dev, all_predictions, summary)
+    summary['data_files'].update({key:'tables/'+key+'.csv' for key in (
+        'repeated_cv_folds','repeated_cv_rounds','repeated_selection','discordant_cases',
+        'classification_intervals','selected_correlations','development_f_scores')})
     write_json(root / 'outputs/summary.json', summary)
     print('[5/6] Summary JSON written. Creating figures.', flush=True)
     from .figures import create_figures

@@ -87,7 +87,7 @@ def figure(path, caption, alt, wide=False):
     with (PROJECT/source).open('rb') as handle:
         header = handle.read(24)
     dimensions = f' width="{int.from_bytes(header[16:20], "big")}" height="{int.from_bytes(header[20:24], "big")}"' if header.startswith(bytes.fromhex('89504e470d0a1a0a')) else ''
-    return f'<figure class="figure {"span2" if wide else ""}"><a href="{E(source)}" target="_blank" rel="noopener" aria-label="打开大图：{E(alt)}"><img src="{E(source)}" alt="{E(alt)}" loading="lazy"{dimensions}></a><figcaption>{caption}</figcaption></figure>'
+    return f'<figure class="figure {"span2" if wide else ""}"><a href="{E(source)}" target="_blank" rel="noopener" aria-label="打开大图：{E(alt)}"><img src="{E(source)}" alt="{E(alt)}" loading="eager"{dimensions}></a><figcaption>{caption}</figcaption></figure>'
 
 
 def download_files(profile):
@@ -169,12 +169,6 @@ def build_home(s, p, report):
     (DOCS/'assets/home.css').write_text(HOME_CSS)
 
 
-def model_row(id_, m):
-    t, c = m['test'], m['cv']
-    return f'<tr data-model-row="{E(id_)}"><th scope="row">{E(id_)}</th><td>{m["k"]}</td><td class="num cv-cell">{number(c["mean_auc"])} ± {number(c["sd_auc"])}</td><td class="num">{number(t["auc"])}</td><td class="num">{interval(t.get("auc_ci_low"),t.get("auc_ci_high"))}</td><td class="num">{number(t["sensitivity"])}</td><td class="num">{number(t["specificity"])}</td><td class="num">{number(t.get("precision"))}</td><td class="num">{number(t["f1"])}</td><td class="num">{number(t["accuracy"])}</td><td class="num">{t["fn"]} / {t["fp"]}</td></tr>'
-
-
-
 def compare_errors(summary):
     """Aggregate paired test errors without publishing sample identifiers."""
     with (OUT/'predictions/test_predictions.csv').open(encoding='utf-8-sig', newline='') as handle:
@@ -208,88 +202,148 @@ def compare_errors(summary):
 
 
 def build_project(s, p, report, tables, source_archive=None):
-    models = s['models'];methods = s.get('methods', {})
-    default = s.get('default_model', 'LR30')
-    selected = default if default in ('LR5','LR10','LR30') else 'LR30'
-    m = models[selected];t=m['test'];c=m['cv']
-    source=s['source'];split=s['split'];dev=split['development'];test=split['test']
-    report_button = '<a class="button primary" href="downloads/report.pdf" download>下载公开报告 <span aria-hidden="true">↓</span></a>' if report else '<span class="button disabled">报告待确认公开范围</span>'
-    repo = p.get('repository_url')
-    code_button = f'<a class="button" href="{url(repo)}" target="_blank" rel="noopener noreferrer">项目代码 <span aria-hidden="true">↗</span></a>' if repo else f'<a class="button" href="{url(p.get("github_url"))}" target="_blank" rel="noopener noreferrer">作者 GitHub <span aria-hidden="true">↗</span></a>'
-    model_rows=''.join(model_row(id_,models[id_]) for id_ in ['DUMMY','LR30','LR10','LR5','RF30'])
-    feature_tokens=''.join(f'<span class="feature-token">{E(f)}</span>' for f in m['features'])
-    comparisons=''.join(f'<div class="contrast"><b>{E(x["contrast"])}</b><span>{positive(x["estimate"])}　95% CI {interval(x["ci_low"],x["ci_high"])}</span></div>' for x in s.get('comparisons',[]))
-    figs=s.get('figures',{})
-    performance_figs=figure(figs.get('performance_png'),'开发集交叉验证与独立测试分开呈现。CV 标准差描述折间波动，不是置信区间。','五个预设模型的开发集交叉验证与测试AUC比较')+figure(figs.get('roc_png'),'测试集 ROC 曲线；输入为恶性连续预测分数，曲线比较使用相同的测试样本。','五个模型在同一测试集上的ROC曲线')
-    statistics_figs=figure(figs.get('descriptives_png'),'开发集中的三项预设变量：细胞核平均半径、纹理和平滑度。观察两类分布及其重叠。','开发集三项预设特征在良性与恶性组中的分布')+figure(figs.get('correlation_png'),'开发集 30 个特征的 Spearman 相关结构。相关图用于描述信息冗余，不直接用于更改预设特征选择规则。','开发集30个特征的Spearman相关热图')
-    explanation_figs=figure(figs.get('selection_png'),'入选频次来自开发集五折训练。0–5 次是探索性稳定性描述，不等于真实入选概率。','5和10特征方案在五折训练中的特征入选频次')+figure(figs.get('coefficients_png'),'最终逻辑回归的标准化系数反映模型内的条件预测关联；系数方向与大小不代表病因或临床效应。','逻辑回归模型最终选择特征的标准化系数')
-    boot_figure=figure(figs.get('bootstrap_png'),'按真实类别分层，对所有模型使用同一组重采样索引。区间反映固定模型的测试样本抽样不确定性。','减量模型相对30特征模型的测试AUC差及成对bootstrap区间')
-    folds=''.join(f'<tr><th scope="row">{E(id_)}</th>'+''.join(f'<td>{number(v)}</td>' for v in models[id_]['cv']['fold_auc'])+'</tr>' for id_ in ['DUMMY','LR30','LR10','LR5','RF30'])
-    files='<a href="downloads/report.pdf" download><span>公开研究报告</span><small>PDF ↓</small></a>' if report else '<p class="small">完整报告用于课程提交；公开下载范围尚待作者确认。</p>'
-    if source_archive:files+='<a href="downloads/overleaf_source.zip" download><span>公开报告 LaTeX 源码包</span><small>ZIP ↓</small></a>'
-    files+='<a href="downloads/summary.json" download><span>全部模型汇总结果</span><small>JSON ↓</small></a>'
-    labels={'test_metrics.csv':'测试集模型指标','cv_metrics.csv':'开发集各折指标','model_test_metrics.csv':'测试集模型指标','model_cv_summary.csv':'开发集模型汇总','cv_fold_metrics.csv':'开发集各折指标','auc_comparisons.csv':'成对 AUC 差比较','descriptive_statistics.csv':'预设变量统计分析','group_comparisons.csv':'预设变量组间比较','feature_selection_frequency.csv':'特征入选频次','bootstrap_comparisons.csv':'成对 bootstrap 比较'}
-    for f in tables:
-        if f.name in labels:files+=f'<a href="downloads/{E(f.name)}" download><span>{labels[f.name]}</span><small>CSV ↓</small></a>'
-    if repo:files+=f'<a href="{url(repo)}" target="_blank" rel="noopener noreferrer"><span>代码、配置与复现说明</span><small>GitHub ↗</small></a>'
-    statistics_table=''
-    stats=s.get('statistics',{}).get('features',[]) if isinstance(s.get('statistics'),dict) else []
-    if stats:
-        def pv(v):return '<0.0001' if float(v)<0.0001 else number(v,4)
-        statistics_table='<div class="table-scroll" tabindex="0" aria-label="三项预设变量统计分析"><table class="plain-table"><thead><tr><th>预设变量</th><th>良性 · 中位数 [Q1, Q3]</th><th>恶性 · 中位数 [Q1, Q3]</th><th>Holm 校正 P</th><th>秩二列效应量 [95% CI]</th></tr></thead><tbody>'
-        for row in stats:
-            b,z=row['benign'],row['malignant']
-            statistics_table+=f'<tr><th scope="row">{E(row["feature"])}</th><td>{number(b["median"])} [{number(b["q1"])}, {number(b["q3"])}]</td><td>{number(z["median"])} [{number(z["q1"])}, {number(z["q3"])}]</td><td>{E(pv(row["p_holm"]))}</td><td>{number(row["rank_biserial"])} {interval(row["rank_biserial_ci_low"],row["rank_biserial_ci_high"])}</td></tr>'
-        statistics_table+='</tbody></table></div>'
+    """Render a complete static fallback. The model selector only updates its own panel."""
+    from string import Template
+    template_dir = ROOT/'scripts/project'
+    models, split = s['models'], s['split']
+    default = s['default_model']
+    dev, test = split['development'], split['test']
+    current = models[default]
+    t,c = current['test'],current['cv']
+    analysis = s['paired_analysis']
+    cases = analysis['cases']
     paired = compare_errors(s)
-    n30, n5 = paired['counts']['LR30'], paired['counts']['LR5']
-    error_analysis = f'''<div id="error-analysis" class="section-head" style="margin-top:35px"><div><span class="section-number">EXPLORATORY / 探索性错误分析</span><h2>相似的指标，会错在相同的样本上吗？</h2></div><p>进一步比较固定阈值下 LR30 与 LR5 的逐条预测。下面是查看测试结果后的描述性补充，不用于调整模型或默认选择规则。</p></div><div class="grid2"><div><table class="matrix" aria-label="LR30与LR5预测错误重叠表"><thead><tr><th scope="col">LR30 / LR5</th><th scope="col">LR5 正确</th><th scope="col">LR5 错误</th></tr></thead><tbody><tr><th scope="row">LR30 正确</th><td><strong class="count" id="error-both-correct">{paired['both_correct']}</strong><span class="cellname">两者都正确</span></td><td class="error"><strong class="count" id="error-lr5-only">{paired['lr5_only_wrong']}</strong><span class="cellname">仅 LR5 错误</span></td></tr><tr><th scope="row">LR30 错误</th><td class="error"><strong class="count" id="error-lr30-only">{paired['lr30_only_wrong']}</strong><span class="cellname">仅 LR30 错误</span></td><td class="error"><strong class="count" id="error-overlap">{paired['both_wrong']}</strong><span class="cellname">两者都错误</span></td></tr></tbody></table><p class="small">同一批 {paired['n']} 条测试记录；阈值均为 0.5。表内计数描述预测是否正确，区别于上方按真实标签划分的混淆矩阵。</p></div><div class="note warm"><p>LR30 漏判 {n30['fn']} 例、误报 {n30['fp']} 例；LR5 漏判 {n5['fn']} 例、误报 {n5['fp']} 例。两个模型同时预测错误的样本为 <strong>{paired['both_wrong']} 例</strong>。</p><p>两者共有 <strong id="error-disagreement">{paired['disagreement']} / {paired['n']}</strong> 条预测不一致（{paired['disagreement']/paired['n']:.1%}）。总体指标接近，仍可能在具体样本上作出不同判断。</p><p>这仅是本次测试划分上的探索性描述，不能说明错误差异的原因、模型等效或临床互换性，也不据此提出个体诊疗解释。</p></div></div>'''
-    content=f'''<div class="wrap"><section class="hero project-hero"><div class="eyebrow">课程研究 / 01 · WDBC 公开数据</div><h1>乳腺肿块良恶性分类：<br><em>特征减量的对照研究</em></h1><p class="lede">比较 5、10、30 个细胞核特征下的乳腺肿块良恶性分类表现。保持数据划分、筛选方法和逻辑回归设置一致，观察模型简化带来的变化。</p><div class="button-row">{report_button}{code_button}<a class="button" href="#experiment">探索结果 <span aria-hidden="true">↓</span></a></div><div class="metadata"><span>作者 <b>{E(p['display_name'])}</b></span><span>课程 <b>Python 编程 · 2026 秋</b></span><span>研究类型 <b>公开数据方法比较</b></span></div><div class="facts"><div class="fact"><strong>{source['rows']}</strong><span>原始样本 · B/M 标签</span></div><div class="fact"><strong>{source['features']}</strong><span>细胞核数值特征</span></div><div class="fact"><strong>{dev['n']} / {test['n']}</strong><span>开发样本 / 测试样本</span></div><div class="fact"><strong>5-fold</strong><span>开发集内交叉验证</span></div></div><p class="hero-note">研究范围：已有细针穿刺图像特征的二分类分析。减少输入变量不等于减少临床检查，也不证明诊断安全性。</p></section>
-    <section class="section" id="experiment"><div class="section-head"><div><span class="section-number">01 / INTERACTIVE COMPARISON</span><h2>特征减量，改变了什么？</h2></div><p>切换模型，查看同一独立测试集上的表现、最终特征名单与错误计数。切换只改变展示，不重新训练或挑选测试结果。</p></div><div class="lab"><div class="lab-top"><div><h3 class="lab-title">逻辑回归 · 特征数量对照</h3><p>恶性 M=1 · 分类阈值固定为 0.5 · 测试集 {test['n']} 条</p></div><div class="switch" role="group" aria-label="选择逻辑回归的特征数量">{''.join(f'<button type="button" data-model="LR{k}" aria-pressed="{str(selected==f"LR{k}").lower()}" aria-controls="experiment-results">{k} 特征</button>' for k in [5,10,30])}</div></div><div id="experiment-results"><p class="lab-status" id="model-status" role="status" aria-live="polite">当前展示 {E(selected)}：{m['k']} 个特征。开发集 CV AUC {number(c['mean_auc'])} ± {number(c['sd_auc'])}。</p><div class="metric-grid"><div class="metric"><span class="caption">测试 ROC-AUC</span><strong id="metric-auc">{number(t['auc'])}</strong><small id="metric-auc-ci">95% CI {interval(t.get('auc_ci_low'),t.get('auc_ci_high'))}</small></div><div class="metric"><span class="caption">恶性召回率 / 灵敏度</span><strong id="metric-sensitivity">{number(t['sensitivity'])}</strong><small>TP / (TP + FN)</small></div><div class="metric"><span class="caption">特异度</span><strong id="metric-specificity">{number(t['specificity'])}</strong><small>TN / (TN + FP)</small></div><div class="metric"><span class="caption">漏判 / 误报</span><strong id="metric-errors">{t['fn']} / {t['fp']}</strong><small>FN / FP · 原始计数</small></div></div><div class="experiment-grid"><div><h4 class="panel-label">混淆矩阵 · 行为真实标签，列为预测标签</h4><table class="matrix" aria-label="当前模型的测试集混淆矩阵"><thead><tr><th scope="col">真实 / 预测</th><th scope="col">预测良性</th><th scope="col">预测恶性</th></tr></thead><tbody><tr><th scope="row">真实良性</th><td><strong class="count" id="cm-tn">{t['tn']}</strong><span class="cellname">TN · 正确排除</span></td><td class="error"><strong class="count" id="cm-fp">{t['fp']}</strong><span class="cellname">FP · 误报</span></td></tr><tr><th scope="row">真实恶性</th><td class="error"><strong class="count" id="cm-fn">{t['fn']}</strong><span class="cellname">FN · 漏判</span></td><td><strong class="count" id="cm-tp">{t['tp']}</strong><span class="cellname">TP · 正确识别</span></td></tr></tbody></table><p class="small">测试集包含良性 {test['benign']} 条、恶性 {test['malignant']} 条。四格计数之和始终为 {test['n']}。</p></div><div><h4 class="panel-label">完整开发集重拟合后的最终特征</h4><div class="feature-list" id="feature-list">{feature_tokens}</div><p class="small">mean：均值；se：标准误；worst：三个最大值的均值。worst 并非病情等级。名单不来自测试集筛选。</p></div></div></div><noscript><p class="note">当前浏览器未启用 JavaScript。上方显示预设模型，下面的完整结果表仍包含全部五个模型的数据。</p></noscript></div><p class="small">默认展示规则在测试前确定：在三个逻辑回归方案中，按开发集交叉验证平均 AUC 选择，同分优先较少特征。本次记录的默认模型为 <strong>{E(default)}</strong>；模型切换不改变该规则。</p></section>
-    <section class="section" id="results"><div class="section-head"><div><span class="section-number">02 / FULL RESULTS</span><h2>五个模型，统一评价条件</h2></div><p>DUMMY 为只学习类别比例的基线；LR30 是主要参照；LR10、LR5 为减量方案；RF30 为非线性参照。所有模型共用数据划分和验证折。</p></div><div class="table-scroll" tabindex="0" aria-label="可横向滚动的完整模型结果表"><table class="results-table"><thead><tr><th scope="col">模型</th><th scope="col">特征数</th><th scope="col">开发 CV AUC · 均值±SD</th><th scope="col">测试 AUC</th><th scope="col">测试 AUC · 95% CI</th><th scope="col">灵敏度</th><th scope="col">特异度</th><th scope="col">精确率</th><th scope="col">F1</th><th scope="col">准确率</th><th scope="col">FN / FP</th></tr></thead><tbody>{model_rows}</tbody></table></div><div class="table-caption"><span>浅绿色列：开发集交叉验证</span><span>其余指标：固定独立测试集</span></div><p class="small">DUMMY 未产生恶性预测时，精确率分母为 0，标为“未定义”；F1 按预先记录的零除约定计算。CV 的 SD 与测试 AUC 的置信区间含义不同。</p><details><summary>展开查看开发集五折 AUC</summary><div class="table-scroll"><table class="plain-table"><thead><tr><th>模型</th><th>第 1 折</th><th>第 2 折</th><th>第 3 折</th><th>第 4 折</th><th>第 5 折</th></tr></thead><tbody>{folds}</tbody></table></div></details><div class="grid2">{performance_figs}</div><div class="section-head" style="margin-top:35px"><div><h2>点估计之外，还看不确定性</h2></div><p>主比较是减量模型与 LR30 的测试 AUC 差。所有模型在同一组分层 bootstrap 样本中成对比较。</p></div>{comparisons}<div class="note warm"><p><strong>区间跨 0 不等于等效。</strong>本项目没有预设临床非劣效界值。bootstrap 区间仅反映固定模型下测试样本的抽样不确定性，不覆盖重新训练和重新筛选特征的全部变异。</p></div>{boot_figure}{error_analysis}</section>
-    <section class="section" id="statistics"><div class="section-head"><div><span class="section-number">03 / DATA & STATISTICS</span><h2>先理解分布，再解释模型</h2></div><p>涉及标签的统计分析在开发集进行。三项预设变量采用双侧 Mann–Whitney U 检验，三项 P 值用 Holm 方法校正，同时报告秩二列相关效应量。</p></div><div class="grid2">{statistics_figs}</div>{statistics_table}<div class="note"><p>效应量方向以恶性组为参照：正值表示恶性组通常取值更高。检验描述两组分布，不直接证明因果；统计检验结果不用于临时挑选模型输入。</p></div></section>
-    <section class="section" id="explanation"><div class="section-head"><div><span class="section-number">04 / MODEL INTERPRETATION</span><h2>模型保留了哪些信息？</h2></div><p>区分交叉验证中的入选频次与最终模型的特征名单。高度相关的变量可能互相替代，单次选择不能被解释为唯一重要的生物学特征。</p></div><div class="grid2">{explanation_figs}</div></section>
-    <section class="section" id="methods"><div class="section-head"><div><span class="section-number">05 / REPRODUCIBLE DESIGN</span><h2>每一步都在规定的数据内完成</h2></div><p>使用预设参数控制实验规模。模型与特征数量方案在查看最终测试结果之前确定，测试后不因分数重新选择种子或调整参数。</p></div><div class="method-grid"><ol class="method-list"><li><strong>读取与核查</strong><p>无表头 CSV 按固定顺序命名；保留 ID 以便追踪，但排除出模型输入。B=0、M=1 的映射贯穿全项目。</p></li><li><strong>固定分层划分</strong><p>80% 开发、20% 测试，种子 42；开发集内使用打乱后的五折分层验证，所有模型共用折索引。</p></li><li><strong>训练内部预处理</strong><p>StandardScaler、SelectKBest(f_classif) 与逻辑回归置于同一 Pipeline。每一折重新拟合，验证与测试仅沿用已有规则。</p></li></ol><ol class="method-list" style="counter-reset:method 3"><li><strong>统一模型配置</strong><p>逻辑回归 L2、C=1、lbfgs、max_iter=2000；随机森林 200 棵树、max_depth=4、min_samples_leaf=5。DUMMY 使用 prior 策略。</p></li><li><strong>最终测试与成对比较</strong><p>完整开发集重拟合后，在同一测试集评价，阈值固定 0.5。按真实类别分层做 {methods.get('bootstrap_repeats',1000):,} 次成对 bootstrap。</p></li><li><strong>由同一输出生成成果</strong><p>页面指标、图表和下载结果来自真实分析输出。网页按钮只切换预计算结果，报告与代码保留来源和配置。</p></li></ol></div></section>
-    <section class="section" id="limits"><div class="section-head"><div><span class="section-number">06 / SCOPE & LIMITATIONS</span><h2>这项实验可以说明什么</h2></div><p>它展示特征数量、信息冗余和分类表现之间的关系，为理解模型简化提供实例。结论限定于本数据与预设验证条件。</p></div><div class="boundaries"><article class="boundary"><h3>模型简化 ≠ 检查减量</h3><p>30 个特征来自同类细针穿刺图像。减少模型输入不代表减少检查次数、降低诊疗成本或证明临床安全。</p></article><article class="boundary"><h3>内部验证 ≠ 外部适用</h3><p>本次只使用一个经典公开数据集与一次保留测试划分。现实人群适用性、校准和跨机构表现需要独立验证。</p></article><article class="boundary"><h3>特征贡献 ≠ 因果关系</h3><p>系数与筛选分数描述模型如何使用信息。年龄、族群和医院等资料不足以支持本项目的公平性或病因结论。</p></article></div></section>
-    <section class="section" id="materials"><div class="section-head"><div><span class="section-number">07 / MATERIALS & SOURCES</span><h2>报告、数据来源与复现材料</h2></div><p>查看完整方法与结果，或下载汇总数据，核对网页中的指标。</p></div><div class="sources"><div><h3>下载与代码</h3><div class="download-list">{files}</div></div><div><h3>数据与方法来源</h3><ul><li><a href="https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic" target="_blank" rel="noopener noreferrer">UCI · Breast Cancer Wisconsin (Diagnostic)</a>：569 条记录、30 个特征；来源为细针穿刺图像中的细胞核特征。</li><li><a href="https://scikit-learn.org/stable/common_pitfalls.html" target="_blank" rel="noopener noreferrer">scikit-learn · Common pitfalls</a>：训练内预处理与数据泄漏。</li><li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.SelectKBest.html" target="_blank" rel="noopener noreferrer">scikit-learn · SelectKBest</a>：单变量特征筛选。</li><li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html" target="_blank" rel="noopener noreferrer">SciPy · Mann–Whitney U</a>：组间分布比较。</li></ul><p class="small">课程材料：第 3 讲文件读取、第 5–6 讲数组、表格与统计、第 7 讲机器学习、第 8 讲可视化。网页为课程教学展示，不提供个体诊疗判断。</p></div></div></section></div>'''
-    (PROJECT/'index.html').write_text(shell('特征减量｜WDBC 课程项目',content,p,True))
-    (ASSETS/'results.js').write_text('window.PROJECT_RESULTS = '+json.dumps(s,ensure_ascii=False,allow_nan=False).replace('</', '<' + chr(92) + '/')+';\n')
-    (ASSETS/'project.js').write_text(JS)
-
-
-JS = r'''
-(() => {
-  'use strict';
-  const result = window.PROJECT_RESULTS;
-  if (!result || !result.models) return;
-  const fmt = (v, n=3) => v == null ? '未定义' : Number(v).toFixed(n);
-  const text = (id, value) => { const el = document.getElementById(id); if(el) el.textContent = value; };
-  function show(id) {
-    const model = result.models[id];
-    if(!model || !['LR5','LR10','LR30'].includes(id)) return;
-    const t=model.test, c=model.cv;
-    document.querySelectorAll('[data-model]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === id)));
-    document.querySelectorAll('[data-model-row]').forEach(r => r.classList.toggle('model-current',r.dataset.modelRow===id));
-    text('model-status',`当前展示 ${id}：${model.k} 个特征。开发集 CV AUC ${fmt(c.mean_auc)} ± ${fmt(c.sd_auc)}。`);
-    text('metric-auc',fmt(t.auc));text('metric-auc-ci',`95% CI [${fmt(t.auc_ci_low)}, ${fmt(t.auc_ci_high)}]`);
-    text('metric-sensitivity',fmt(t.sensitivity));text('metric-specificity',fmt(t.specificity));text('metric-errors',`${t.fn} / ${t.fp}`);
-    for(const cell of ['tn','fp','fn','tp']) text('cm-'+cell,t[cell]);
-    const list=document.getElementById('feature-list');list.replaceChildren();
-    for(const f of model.features){const item=document.createElement('span');item.className='feature-token';item.textContent=f;list.appendChild(item);}
-  }
-  document.querySelectorAll('[data-model]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.model)));
-  const initial=document.querySelector('[data-model][aria-pressed="true"]');if(initial)show(initial.dataset.model);
-})();
-'''
+    if len(cases) != paired['disagreement']:
+        raise ValueError('逐条对照与测试预测不符')
+    rep = s['sensitivity_analysis']
+    r5 = rep['models']['LR5']
+    counts = analysis['classification']
+    figures = s['figures']
+    names = dict(radius='半径', texture='纹理', perimeter='周长', area='面积',
+                 smoothness='平滑度', compactness='紧致度', concavity='凹度',
+                 concave_points='凹点数', symmetry='对称性', fractal_dimension='分形维数')
+    def feature_label(f):
+        prefix, base=f.split('_',1)
+        return names[base]+' · '+{'mean':'均值','se':'标准误','worst':'高值'}[prefix]
+    labels = {f:feature_label(f) for f in models['LR30']['features']}
+    def table(headers, rows):
+        head = ''.join(f'<th scope="col">{E(name)}</th>' for name in headers)
+        body = ''.join('<tr><th scope="row">'+E(row[0])+'</th>'+''.join('<td>'+E(v)+'</td>' for v in row[1:])+'</tr>' for row in rows)
+        return f'<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+    def pic(key,caption,wide=False):
+        return figure(figures[key+'_png'],caption,caption,wide)
+    def legend_button(k):
+        active = str(default == 'LR'+str(k)).lower()
+        return f'<button type="button" data-model="LR{k}" aria-pressed="{active}" aria-controls="experiment-results">{k} 特征</button>'
+    def metric(title,key,value,detail,detail_id):
+        return f'<div><span>{title}</span><strong id="metric-{key}">{value}</strong><small id="{detail_id}">{detail}</small></div>'
+    cards = ''.join([
+        metric("测试 ROC-AUC","auc",number(t['auc'],4),f"95% CI [{t['auc_ci_low']:.4f}, {t['auc_ci_high']:.4f}]","metric-auc-ci"),
+        metric("灵敏度","sensitivity",f"{t['sensitivity']:.1%}",f"识别恶性 {t['tp']} / {test['malignant']}","sensitivity-n"),
+        metric("特异度","specificity",f"{t['specificity']:.1%}",f"识别良性 {t['tn']} / {test['benign']}","specificity-n"),
+        metric("漏判 / 误报","errors",f"{t['fn']} / {t['fp']}","FN / FP","error-n")])
+    def cell(key,name):
+        cls = 'error' if key in ('fn','fp') else 'correct'
+        return f'<td class="{cls}"><strong id="cm-{key}">{t[key]}</strong><span>{name}</span></td>'
+    matrix = ('<tr><th scope="row">良性</th>'+cell('tn','正确排除')+cell('fp','误报')+'</tr>'
+              '<tr><th scope="row">恶性</th>'+cell('fn','漏判')+cell('tp','正确识别')+'</tr>')
+    paired_plot, case_rows = [], []
+    for item in sorted(cases,key=lambda x:(-x['truth'],x['record'])):
+        a,b = item['LR30'],item['LR5']
+        true = '恶性' if item['truth'] else '良性'
+        wrong = 'LR30' if int(a >= s['methods']['threshold']) != item['truth'] else 'LR5'
+        desc = f"第 {item['record']} 行，真实{true}，LR30 为 {a:.3f}，LR5 为 {b:.3f}"
+        paired_plot.append(f'<span class="case-id"><b>{item["record"]}</b>{true}</span>'
+             f'<div class="track" role="img" title="{desc}" aria-label="{desc}">'
+             f'<i class="segment" style="left:{100*min(a,b):.4f}%;width:{100*abs(b-a):.4f}%"></i>'
+             f'<i class="dot" style="left:{100*a:.4f}%"></i><i class="dot round" style="left:{100*b:.4f}%"></i></div>')
+        case_rows.append([item['record'],true,number(a),number(b),wrong])
+    model_rows, detail = [], []
+    for k in ['DUMMY','LR30','LR10','LR5','RF30']:
+        x,y=models[k]['cv'],models[k]['test']
+        vals = [models[k]['k'],f"{x['mean_auc']:.4f} ± {x['sd_auc']:.4f}",number(y['auc'],4),
+                f"{y['sensitivity']:.1%}",f"{y['specificity']:.1%}",number(y['precision']),
+                number(y['f1']),number(y['accuracy']),f"{y['fn']} / {y['fp']}"]
+        model_rows.append(f'<tr data-model-row="{k}"><th scope="row">{k}</th>'+''.join(f'<td>{v}</td>' for v in vals)+'</tr>')
+        detail.append([k]+[number(v,4) for v in x['fold_auc']]+[
+            '–'.join(f'{v:.1%}' for v in counts[k][m+'_ci']) for m in ['sensitivity','specificity']])
+    ranks = {q['feature']:q['rank'] for q in s['statistics']['development_f_scores']}
+    stats=[]
+    for v in s['statistics']['features']:
+        f=v['feature']
+        def distribution(key):
+            x=v[key]
+            n=4 if f=='mean_smoothness' else 2
+            return f'{x["median"]:.{n}f} [{x["q1"]:.{n}f}, {x["q3"]:.{n}f}]'
+        stats.append([labels[f],distribution('benign'),distribution('malignant'),
+                     '<0.001' if v['p_holm']<.001 else number(v['p_holm']),
+                     number(v['rank_biserial'])+' '+interval(v['rank_biserial_ci_low'],v['rank_biserial_ci_high']),ranks[f]])
+    def link(filename,title):
+        return f'<a href="downloads/{E(filename)}" download><span>{E(title)}</span><small>{filename.split(".")[-1].upper()} ↓</small></a>'
+    files=[]
+    if report: files.append(link('report.pdf','公开报告'))
+    if source_archive: files.append(link('overleaf_source.zip','LaTeX 源码'))
+    files.append(f'<a href="{url(p["repository_url"])}"><span>代码和复现说明</span><small>GitHub ↗</small></a>')
+    data_links = {'model_test_metrics':'测试集指标','group_comparisons':'开发集统计比较','development_f_scores':'单变量筛选名次',
+        'auc_comparisons':'配对 AUC 差值','discordant_cases':'预测不同的记录','repeated_cv_rounds':'逐轮验证结果',
+        'repeated_selection':'重复验证入选次数','cv_fold_metrics':'原始五折结果','classification_intervals':'分类指标区间'}
+    files.extend(link(k+'.csv',title) for k,title in data_links.items())
+    files.append(link('summary.json','完整汇总数据'))
+    miss_rows=''.join(f'<div class="miss-row"><span>{k}</span><i style="width:{v["fn"]["median"]/20*100:.2f}%"></i><b>{v["fn"]["median"]:g}</b></div>' for k,v in rep['models'].items())
+    comparisons=''.join(f'<div><b>{E(q["contrast"])}</b><span>{q["estimate"]:+.4f}　95% CI [{q["ci_low"]:.4f}, {q["ci_high"]:.4f}]</span></div>' for q in s['comparisons'])
+    facts=''.join(f'<div><b>{v}</b><span>{name}</span></div>' for v,name in [
+        (s['source']['rows'],'原始记录'),(dev['n'],'开发集记录'),(test['n'],'测试集记录'),(test['malignant'],'测试集恶性记录')])
+    context=dict(test_n=test['n'],errors=paired['lr30_only_wrong']+paired['both_wrong'],
+        report_button='<a class="button primary" href="downloads/report.pdf" download>下载报告 <span aria-hidden="true">↓</span></a>' if report else '',
+        author=E(p['display_name']),diff_n=paired['disagreement'],paired='<div class="pairs">'+''.join(paired_plot)+'</div>',
+        facts=facts,default=default,buttons=''.join(legend_button(k) for k in (5,10,30)),
+        status=f"{default}　开发集五折 AUC {c['mean_auc']:.4f} ± {c['sd_auc']:.4f}",cards=cards,matrix=matrix,
+        reading=f"在 {test['n']} 条记录中判对 {t['tp']+t['tn']} 条，准确率为 {t['accuracy']:.1%}。",
+        feature_tokens=''.join(f'<span class="feature-token" title="{E(f)}">{labels[f]}</span>' for f in current['features']),
+        pairs=f"{counts['LR30']['pairs']:,}",inv30=counts['LR30']['inversions'],inv5=counts['LR5']['inversions'],
+        model_rows=''.join(model_rows),detailed='<div class="table-scroll" tabindex="0">'+table(['模型','第 1 折','第 2 折','第 3 折','第 4 折','第 5 折','测试灵敏度 95% CI','测试特异度 95% CI'],detail)+'</div>',
+        performance=pic('performance','四种有特征输入的模型。左图为五折观测、均值和标准差，右图为测试 AUC 与区间。'),
+        roc=pic('roc','ROC 全图与低假阳性率区域。点击图形可查看大图。'),
+        contrast=pic('bootstrap','LR5、LR10 相对 LR30 的测试 AUC 差值及配对 95% 区间。'),
+        comparisons=comparisons,boot=f"{s['methods']['bootstrap_repeats']:,}",both=paired['both_correct'],overlap=paired['both_wrong'],
+        case_table=table(['行号','真实标签','LR30 分数','LR5 分数','判错模型'],case_rows),only30=paired['lr30_only_wrong'],only5=paired['lr5_only_wrong'],
+        rounds=rep['rounds'],repeat_figure=pic('repeated','每轮的平均 AUC 差与漏判数。左图零线表示与 LR30 分数相同。'),
+        miss_rows=miss_rows,dev_m=dev['malignant'],below=r5['below_full'],
+        common_range=f"{r5['both_wrong']['min']:g} 至 {r5['both_wrong']['max']:g}",
+        stats_table=table(['特征','良性中位数 [Q1, Q3]','恶性中位数 [Q1, Q3]','Holm P','秩二列相关 [95% CI]','F 值名次'],stats),
+        dev_b=dev['benign'],distribution=pic('descriptives','开发集的半径、纹理和平滑度。点为原始观测，箱体为四分位距。'),
+        retained=pic('retained','五项保留特征的相关性与重复验证入选次数。左右编号一一对应。'),
+        rho=number(next(x['rho'] for x in analysis['selected_correlations'] if {x['first'],x['second']}=={'worst_radius','worst_perimeter'})),
+        fits=rep['rounds']*rep['folds'],correlation=pic('correlation','开发集 30 项特征的 Spearman 相关矩阵。'),
+        selection=pic('selection','主分析中，LR5、LR10 在原五折训练中的筛选频次。'),
+        coefficients=pic('coefficients','完整开发集上各逻辑回归的标准化系数。',True),total=s['source']['rows'],files=''.join(files))
+    content=Template((template_dir/'page.html').read_text(encoding='utf-8')).substitute(context)
+    page=shell('特征减量｜WDBC 课程项目',content,p,True).replace('../assets/site.css','assets/project.css')
+    page=page.replace('</head>', '<link rel="icon" href="data:,"><noscript><style>.switch{display:none}</style></noscript></head>')
+    (PROJECT/'index.html').write_text(page,encoding='utf-8')
+    payload={**s, 'feature_labels':labels}
+    (ASSETS/'results.js').write_text('window.PROJECT_RESULTS = '+json.dumps(payload,ensure_ascii=False,allow_nan=False).replace('</','<\\/')+';\n')
+    for name in ('project.css','project.js'):
+        shutil.copy2(template_dir/name,ASSETS/name)
 
 
 def main():
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--project-only',action='store_true',help='只生成课程项目页与下载文件')
+    args=parser.parse_args()
     if not (OUT/'summary.json').exists():
         raise SystemExit('真实分析结果 outputs/summary.json 尚未生成；未填入任何示例数据。')
     s=json.loads((OUT/'summary.json').read_text())
     for key in ['DUMMY','LR30','LR10','LR5','RF30']:
         if key not in s['models']:
             raise ValueError(f'分析结果缺少预设模型 {key}')
+    if args.project_only:
+        for d in [ASSETS,DOWNLOADS]: d.mkdir(parents=True,exist_ok=True)
+        p=load_profile()
+        build_project(s,p,*download_files(p))
+        print('Built docs/project only')
+        return
     for d in [DOCS/'assets',ASSETS,DOWNLOADS]:d.mkdir(parents=True,exist_ok=True)
     (DOCS/'assets/site.css').write_text(CSS)
     (DOCS/'.nojekyll').write_text('')

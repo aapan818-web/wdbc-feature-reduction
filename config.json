@@ -19,5 +19,6 @@
   "plot_seed": 20261115,
   "default_candidates": ["LR30", "LR10", "LR5"],
   "default_selection_rule": "Highest development 5-fold mean ROC-AUC; exact tie goes to smaller k",
+  "sensitivity_analysis": {"rounds": 20, "first_seed": 20261229},
   "model_ids": ["DUMMY", "LR30", "LR10", "LR5", "RF30"]
 }

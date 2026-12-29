@@ -13,18 +13,18 @@
 
 ## 分析与图表
 
-核心软件为 Python、NumPy、pandas、SciPy、statsmodels、scikit-learn、Matplotlib、Seaborn 和 joblib。实际运行的版本在 `requirements.txt` 与 `outputs/run_manifest.json` 中记录。重现时应使用兼容的 Python 版本，不能仅根据工具文档中的示例版本填写环境。
+核心软件为 Python、NumPy、pandas、SciPy、statsmodels、scikit-learn、Matplotlib 和 joblib。实际运行的版本在 `requirements.txt` 与 `outputs/run_manifest.json` 中记录。重现时应使用兼容的 Python 版本，不能仅根据工具文档中的示例版本填写环境。
 
 统计方法定义参考 [SciPy Mann–Whitney U](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html)；特征筛选与数据泄漏参考 [SelectKBest](https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.SelectKBest.html) 及 [scikit-learn common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html)。
 
 ## AI 辅助与过程核查
 
-代码、报告草稿和项目页面在 Codex 辅助下制作；输出数值来自本项目程序的实际运行。作者仍需理解分析方法，核对结果和文字，并按课程要求说明 AI 辅助情况。自动生成提交记录不等于作者已经亲自完成教程中的学习任务。
+代码、报告草稿和项目页面在 Codex 辅助下制作；输出数值来自本项目程序的实际运行。主分析和补充验证的独立复算入口为 scripts/verify_results.py。
 
 统计与图表核查使用了 Scientific Agent Skills 的相关流程，统计诊断辅助代码及来源说明位于 `src/vendor/`。参考：
 
 Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). *Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents*. [https://doi.org/10.48550/arXiv.2609.00065](https://doi.org/10.48550/arXiv.2609.00065)。作者与当前记录于 2026-11-13 核对。该引用说明工具来源，不构成对本项目结果的科学认证。
 
-## 本地信息与公开范围
+## 版本说明
 
-`profile.private.json` 和 `report/` 是本地课程提交材料，其中可能包含学号及署名信息，默认不纳入 Git。个人主页由作者补充照片和介绍后继续。公开仓库与项目页只发布经过范围确认的文件；不得把本地提交报告自动当成公开版上传。
+公开报告与展示页使用公开署名。含学号的课程提交版独立保存在本地 report 目录中。

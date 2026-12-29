@@ -1,69 +1,29 @@
 {
-  "checked_at": "2026-11-13T13:45:12.041878+00:00",
+  "checked_at": "2026-12-29T02:32:49.516700+00:00",
   "document": "main.pdf",
-  "sha256": "f1582502cc99f365b4871c177dbd5c7eb759d0e5a531f2dbfb3a555986cc48a9",
-  "bytes": 539580,
-  "pages": 13,
+  "sha256": "01a0ccd98c254ac528fe859097eecf45848dcfbb3b9ef6fa9f7715a13638f129",
+  "bytes": 447640,
+  "pages": 8,
   "visibility": "public",
-  "generator_sha256": "e1adf906a9a210915be069a7d7bc713e48ee86ba0acd2b3e248f59f1e329e214",
-  "source_summary_sha256": "0504eefdd1b48e9e2cf06b1e57c53ed2df3395154fac20d5f0763344aab86209",
+  "generator_sha256": "767ba06e9f5cba323093759fb0fba53031b7a6d44c970ce8d88b265ac9f23329",
+  "template_sha256": "0239c5f960c7aa2d750faca5026fa573e843d7562f9729df573d60e787633d80",
+  "source_tex_sha256": "b96bb12c27ef5b7139b454b3c477f93ecb792783c572d2d81ba47a868c4cedb9",
+  "source_archive_sha256": "4c3be9aa268e6decbf756fe746aec9d814e8109680cd4a195aa8dc389e9de4c3",
+  "source_summary_sha256": "f9009d6ca0710653347f394594e27d146f7da028fff1d831cea80455f8e2fd68",
   "source_predictions_sha256": "e9c5e529035258cd7ba4eed76b934f1d3a891cc43ea3b2f017e504f4768722b5",
-  "source_tex_sha256": "06fbf0de0a9a307136a817fadacf311f9aa45ccfd05de68a6bf26ad2786f53ec",
-  "source_archive_sha256": "3c58bf4fa6a9e4441d703faae891a4bcb2571da9d0140fe6641f4301625e3696",
   "checks": {
-    "source_input_hashes_match": true,
-    "numeric_tokens_checked_against_summary": 82,
-    "numeric_mismatches": [],
-    "all_nine_tables_and_seven_figures_present": true,
-    "identity_scope_matches_approval": true,
-    "no_overfull_boxes_missing_characters_unresolved_references": true,
-    "all_source_archive_entries_verified": true,
-    "homepage_project_repository_URL_annotations_match_profile": true,
-    "Chinese_text_extracts_correctly": true
+    "embedded_links_match_profile": true,
+    "clean_archive_compile_text_matches": true,
+    "no_missing_glyphs_or_box_warnings": true,
+    "verified_table_count": 8,
+    "verified_figure_count": 5,
+    "CJK_text_checked_with_pdfium": true,
+    "identity_label_matches_edition": true
   },
   "rendering": {
-    "tool": "pdftoppm",
-    "dpi": 110,
-    "public_pages_reviewed": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13
-    ],
-    "private_edition_review": "Current first page plus link/status changes inspected; body reviewed using public edition and prior full private QA",
-    "reviewer": "Codex; not author signoff"
+    "tool": "PDFium",
+    "scale": 1.42,
+    "pages_rendered": 8
   },
-  "source_archive_standalone_local_compile_passed": true,
-  "current_revision_online_overleaf_compilation_verified": false,
-  "earlier_revision_online_PDF_content_checked": true,
-  "earlier_revision_full_online_compile_success_confirmed": false,
-  "homepage_status_in_profile": "ready_for_publication",
-  "homepage_live_access_checked_by_this_QA": false,
-  "author_review_completed": false,
-  "submission_ready": false,
-  "pending": [
-    "verify newly published homepage and refreshed downloads against final deployment",
-    "author learning review and final submission"
-  ],
-  "known_limits": [
-    "Dense correlation labels require PDF zoom; figures retain vector data.",
-    "Earlier Fandol online PDF has reader-dependent Chinese text extraction; local Arial TrueType PDF works with pypdf and Poppler.",
-    "Internal test estimates do not demonstrate external clinical validity."
-  ],
-  "privacy_scan": {
-    "student_id_in_public_files": false,
-    "private_email_in_public_files": false,
-    "local_absolute_paths_in_public_files": false,
-    "private_institution_in_public_PDF": false,
-    "source_archive_allowlist_checked": true
-  }
+  "online_compilation": false
 }

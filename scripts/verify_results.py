@@ -16,6 +16,89 @@ def close(a, b):
     assert np.isclose(a, b, rtol=1e-11, atol=1e-12), (a, b)
 
 
+
+def verify_sensitivity(raw, y, cfg, summary, predictions):
+    """Reconstruct the development order, feature rankings and each out-of-fold decision."""
+    from sklearn.model_selection import train_test_split, StratifiedKFold
+    from sklearn.linear_model import LogisticRegression
+    from scipy.stats import f_oneway, norm
+    folder = ROOT / 'outputs/tables'
+    indices, held = train_test_split(np.arange(len(raw)), test_size=cfg['test_size'],
+        random_state=cfg['split_seed'], stratify=raw.diagnosis.map(cfg['label_mapping']))
+    assert np.array_equal(held, predictions.row_index.to_numpy())
+    x = raw.iloc[indices][FEATURES].to_numpy()
+    labels = raw.iloc[indices].diagnosis.map(cfg['label_mapping']).to_numpy()
+    f_all = f_oneway(x[labels==1], x[labels==0], axis=0).statistic
+    ranking = pd.read_csv(folder/'development_f_scores.csv')
+    assert ranking.feature.tolist() == np.array(FEATURES)[np.argsort(-f_all)].tolist()
+    np.testing.assert_allclose(ranking.f_score, np.sort(f_all)[::-1], rtol=1e-9)
+    folds = pd.read_csv(folder/'repeated_cv_folds.csv').set_index(['repeat','fold','model'])
+    rounds = pd.read_csv(folder/'repeated_cv_rounds.csv').set_index('repeat')
+    meta = summary['sensitivity_analysis']
+    settings = cfg['sensitivity_analysis']
+    assert len(folds) == settings['rounds'] * cfg['cv_folds'] * 3 and folds.index.is_unique
+    assert len(rounds) == settings['rounds'] and rounds.index.is_unique
+    frequency = {key:dict.fromkeys(FEATURES,0) for key in ('LR5','LR10')}
+    for rep in range(1,settings['rounds']+1):
+        seed = settings['first_seed']+rep-1
+        assert rounds.loc[rep,'seed']==seed
+        cv = StratifiedKFold(cfg['cv_folds'],shuffle=True,random_state=seed)
+        predicted = {k: np.full(len(labels),-1) for k in ('LR5','LR10','LR30')}
+        for j,(train,valid) in enumerate(cv.split(x,labels),1):
+            assert set(indices[valid]).isdisjoint(held) and set(indices[train]).isdisjoint(held)
+            # A separate ANOVA implementation and explicitly scaled arrays avoid reusing the training pipeline.
+            scores = f_oneway(x[train][labels[train]==1], x[train][labels[train]==0], axis=0).statistic
+            z = (x - x[train].mean(axis=0))/x[train].std(axis=0)
+            for name in predicted:
+                row = folds.loc[rep,j,name]
+                cols = np.sort(np.argsort(-scores)[:int(name[2:])])
+                if name in frequency:
+                    selected = np.array(FEATURES)[cols].tolist()
+                    assert row.features.split('|') == selected
+                    for feature in selected:
+                        frequency[name][feature] += 1
+                lr = LogisticRegression(**cfg['logistic_regression']).fit(z[train][:,cols],labels[train])
+                p = lr.predict_proba(z[valid][:,cols])[:,1]
+                assert (predicted[name][valid]==-1).all()
+                predicted[name][valid] = p >= cfg['threshold']
+                m, b = p[labels[valid]==1],p[labels[valid]==0]
+                close(((m[:,None]>b).sum()+.5*(m[:,None]==b).sum())/(len(m)*len(b)),row.auc)
+                assert row.fn==sum(m<cfg['threshold']) and row.fp==sum(b>=cfg['threshold'])
+        for name,v in predicted.items():
+            assert (v>=0).all()
+            assert rounds.loc[rep,name+'_fn']==sum((v==0)&(labels==1))
+            assert rounds.loc[rep,name+'_fp']==sum((v==1)&(labels==0))
+            close(folds.loc[(rep,slice(None),name),'auc'].mean(),rounds.loc[rep,name+'_auc'])
+            if name!='LR30':
+                close(rounds.loc[rep,name+'_auc']-rounds.loc[rep,'LR30_auc'],rounds.loc[rep,name+'_minus_LR30'])
+                assert rounds.loc[rep,name+'_both_wrong']==sum((v!=labels)&(predicted['LR30']!=labels))
+                assert rounds.loc[rep,name+'_disagree']==sum(v!=predicted['LR30'])
+    for name,values in meta['models'].items():
+        for column in ('auc','fn','fp','delta','both_wrong','disagree'):
+            if column not in values:
+                continue
+            key = name+'_'+('minus_LR30' if column=='delta' else column)
+            np.testing.assert_allclose(np.percentile(rounds[key],[0,25,50,75,100]),
+                                       [values[column][k] for k in ['min','q1','median','q3','max']])
+        if name in frequency:
+            assert values['counts']==frequency[name]
+    assert (rounds.LR5_fn > rounds.LR30_fn).all()
+    paired = summary['paired_analysis']
+    discordant = predictions.loc[predictions.LR5_prediction != predictions.LR30_prediction]
+    assert sorted((discordant.row_index+1).tolist()) == [c['record'] for c in paired['cases']]
+    z = norm.ppf(.975)
+    for name,record in paired['classification'].items():
+        p = predictions[name+'_probability'].to_numpy()
+        pos,neg = p[y==1],p[y==0]
+        assert record['inversions']==int((pos[:,None]<neg).sum())
+        assert record['ties']==int((pos[:,None]==neg).sum())
+        for metric,n in [('sensitivity',len(pos)),('specificity',len(neg))]:
+            value = summary['models'][name]['test'][metric]
+            center = (value+z*z/(2*n))/(1+z*z/n)
+            margin = z*np.sqrt(value*(1-value)/n+z*z/(4*n*n))/(1+z*z/n)
+            np.testing.assert_allclose([center-margin,center+margin],record[metric+'_ci'],atol=1e-12)
+
+
 def main():
     summary = json.loads((ROOT / 'outputs/summary.json').read_text())
     cfg = json.loads((ROOT / 'config.json').read_text())
@@ -94,6 +177,7 @@ def main():
     assert frozen['frozen_at_utc'] <= summary['provenance']['final_fit_started_at_utc']
     sha = hashlib.sha256((ROOT / 'data/raw/wdbc.csv').read_bytes()).hexdigest()
     assert sha == summary['source']['sha256']
+    verify_sensitivity(raw, y, cfg, summary, preds)
     evidence = {
         'status': 'passed', 'scope': 'saved data, fold membership, saved estimators, predictions and numerical summaries',
         'checks': ['569 original rows; disjoint 455/114 partitions', 'CV validation memberships cover development rows once',
@@ -101,7 +185,8 @@ def main():
                    'saved estimator predictions reproduce CSV', 'final LR scalers use development data only',
                    'selected feature names and counts match fitted models', 'paired-bootstrap intervals reproduce from saved draws',
                    'rank-biserial signs and values match pairwise comparisons', 'default LR chosen by CV before test',
-                   'source hash matches manifest'],
+                   'source hash matches manifest', '300 sensitivity fits replayed with independent ANOVA and scaling',
+                   'paired errors, F rankings, Wilson intervals and round summaries independently verified'],
         'limits': 'Does not establish external validity, sampling independence, clinical utility or user understanding.'
     }
     (ROOT / 'outputs/independent_verification.json').write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n')

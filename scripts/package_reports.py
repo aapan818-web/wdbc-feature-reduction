@@ -12,7 +12,8 @@ import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from pypdf import PdfReader
+import re
+import pypdfium2 as pdfium
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,15 +26,20 @@ def package(public: bool) -> dict:
     folder = ROOT / ("public_report" if public else "report")
     profile = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
     files = [folder / name for name in ("main.tex", "results_macros.tex", "references.bib")]
-    files += sorted((folder / "tables").glob("*.tex"))
-    files += sorted((folder / "figures").glob("*.pdf"))
+    body = (folder / "main.tex").read_text(encoding="utf-8")
+    tables = re.findall(r"\\input\{(tables/[a-z_]+\.tex)\}", body)
+    figures = re.findall(r"\\chart\{([a-z_]+)\}", body)
+    if not tables or not figures:
+        raise ValueError("Missing report inputs")
+    files += [folder / name for name in tables]
+    files += [folder / "figures" / (name + ".pdf") for name in figures]
     if not (folder / "tables").is_dir() or not (folder / "figures").is_dir():
         raise FileNotFoundError("Generate the report sources before packaging")
     if not all(file.is_file() for file in files):
         raise FileNotFoundError("Required report source is missing")
     pdf = folder / "main.pdf"
-    reader = PdfReader(pdf)
-    if not reader.pages:
+    reader = pdfium.PdfDocument(pdf)
+    if not len(reader):
         raise ValueError("Compiled report has no pages")
     if public:
         if profile.get("public_report_approved") is not True:
@@ -42,29 +48,19 @@ def package(public: bool) -> dict:
         for command in (r"\newcommand{\StudentID}{}", r"\newcommand{\Institution}{}"):
             if command not in macros:
                 raise ValueError("Public identity macros must be empty")
-        text = "\n".join(page.extract_text() or "" for page in reader.pages)
-        if profile.get("public_report_author", "").strip() not in text or "学号：" in text:
+        text = "\n".join(page.get_textpage().get_text_range() for page in reader)
+        if profile.get("public_report_author", "").strip() not in text or "学号" in text:
             raise ValueError("Public PDF identity does not match the approved edition")
-    readme = """# 报告源码使用说明
+    readme = f"""# 乳腺肿块良恶性分类中的特征减量
 
-上传此 ZIP 到 Overleaf，选择 XeLaTeX，主文件设为 main.tex。
-本地也可运行 tectonic main.tex；或依次运行 xelatex main.tex、
-bibtex main、xelatex main.tex、xelatex main.tex。
+以 XeLaTeX 编译 main.tex。上传 ZIP 到 Overleaf 后，请选择 XeLaTeX。
+本地也可以使用 tectonic main.tex。使用 BibTeX 时，顺序为
+xelatex main.tex、bibtex main、xelatex main.tex、xelatex main.tex。
 
-包内包含结果宏、9 张表、7 幅矢量图和参考文献，数字来自保存的实际结果。
-本机已验证 Tectonic 编译。Overleaf 须显式选择 XeLaTeX；在线服务仍可能
-受到编译时间限制，生成 PDF 后需核对完整性。本包不把本地编译成功视为
-当前源码已经通过在线编译与全页核验。
-中文字体优先使用系统 Arial Unicode MS，不存在时使用 Fandol .otf 字体。
-源码包不分发系统字体。重新分析请使用 GitHub 仓库中的分析程序。
-
+压缩包包含正文、结果宏、{len(tables)} 张表、{len(figures)} 幅矢量图与参考文献。
+中文排版使用 Fandol 字体。复现分析的 Python 脚本和说明在项目仓库中。
 """
-    if profile.get("homepage_url"):
-        readme += "\n个人主页内容及公开地址已写入报告；发布后的访问与下载状态，以实际验收记录为准。\n"
-    else:
-        readme += "\n个人主页公开地址仍待补齐并核验。\n"
-    readme += "作者最终复核仍待完成，不能将本包视为已经正式提交的作业。\n"
-    readme += "\n版本：仅含已批准的公开署名。\n" if public else "\n版本：本地课程提交版，含私人身份信息，请勿公开。\n"
+    readme += "版本为公开署名版。\n" if public else "版本为课程提交版，含学号和学院。\n"
     entries = {file.relative_to(folder).as_posix(): file.read_bytes() for file in files}
     entries["README.md"] = readme.encode("utf-8")
     (folder / "README.md").write_text(readme, encoding="utf-8")
@@ -83,14 +79,14 @@ bibtex main、xelatex main.tex、xelatex main.tex。
     manifest = {
         "visibility": "public" if public else "local_private",
         "archive": archive.name, "archive_sha256": digest(archive.read_bytes()),
-        "compiled_pdf_sha256": digest(pdf.read_bytes()), "pdf_pages": len(reader.pages),
+        "compiled_pdf_sha256": digest(pdf.read_bytes()), "pdf_pages": len(reader),
         "entries": [{"path": name, "sha256": digest(data)} for name, data in sorted(entries.items())],
         "source_only": True, "font_files_bundled": False,
         "online_overleaf_compilation_tested": False,
         "online_overleaf_status_scope": "This archive revision is not certified online by the packaging script",
     }
     (folder / "package_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return {"folder": folder.name, "entries": len(entries), "pdf_pages": len(reader.pages), "archive_sha256": manifest["archive_sha256"]}
+    return {"folder": folder.name, "entries": len(entries), "pdf_pages": len(reader), "archive_sha256": manifest["archive_sha256"]}
 
 
 if __name__ == "__main__":

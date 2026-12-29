@@ -1,7 +1,7 @@
 {
   "document": "main.tex",
   "source_summary": "outputs/summary.json",
-  "source_summary_sha256": "0504eefdd1b48e9e2cf06b1e57c53ed2df3395154fac20d5f0763344aab86209",
+  "source_summary_sha256": "f9009d6ca0710653347f394594e27d146f7da028fff1d831cea80455f8e2fd68",
   "source_predictions": "outputs/predictions/test_predictions.csv",
   "source_predictions_sha256": "e9c5e529035258cd7ba4eed76b934f1d3a891cc43ea3b2f017e504f4768722b5",
   "raw_source_sha256": "d606af411f3e5be8a317a5a8b652b425aaf0ff38ca683d5327ffff94c3695f4a",
@@ -70,9 +70,18 @@
     "tables/differences.tex": [
       "comparisons"
     ],
-    "tables/features.tex": [
-      "models.LR10.features",
-      "models.LR5.features"
+    "tables/effects.tex": [
+      "statistics.features"
+    ],
+    "tables/repeat.tex": [
+      "sensitivity_analysis.models"
+    ],
+    "figures/paired_scores.pdf": [
+      "paired_analysis.cases"
+    ],
+    "figures/retained_features.pdf": [
+      "paired_analysis.selected_correlations",
+      "sensitivity_analysis.models"
     ],
     "main.tex:exploratory_error_comparison": [
       "outputs/predictions/test_predictions.csv:true_label,LR30_prediction,LR5_prediction"

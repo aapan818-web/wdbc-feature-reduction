@@ -1,6 +1,6 @@
 {
-  "started_at_utc": "2026-11-13T09:26:13.472359+00:00",
-  "config_sha256": "568d613daa9ff3eb30c76d8c2022e689c740038b489a2fad5889f6282764734b",
+  "started_at_utc": "2026-12-29T02:32:36.914858+00:00",
+  "config_sha256": "396e439097ceb0f9b60d15dc8c675ad819c3a1263ebf1ad9b823550918b7e23b",
   "source_sha256": "d606af411f3e5be8a317a5a8b652b425aaf0ff38ca683d5327ffff94c3695f4a",
   "note": "All model specifications frozen before fitting."
 }

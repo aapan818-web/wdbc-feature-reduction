@@ -12,7 +12,9 @@
     "paired-bootstrap intervals reproduce from saved draws",
     "rank-biserial signs and values match pairwise comparisons",
     "default LR chosen by CV before test",
-    "source hash matches manifest"
+    "source hash matches manifest",
+    "300 sensitivity fits replayed with independent ANOVA and scaling",
+    "paired errors, F rankings, Wilson intervals and round summaries independently verified"
   ],
   "limits": "Does not establish external validity, sampling independence, clinical utility or user understanding."
 }

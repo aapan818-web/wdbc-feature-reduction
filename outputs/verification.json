@@ -12,8 +12,10 @@
     "paired-bootstrap intervals reproduce from saved draws",
     "rank-biserial signs and values match pairwise comparisons",
     "default LR chosen by CV before test",
-    "source hash matches manifest"
+    "source hash matches manifest",
+    "300 sensitivity fits replayed with independent ANOVA and scaling",
+    "paired errors, F rankings, Wilson intervals and round summaries independently verified"
   ],
   "limits": "Does not establish external validity, sampling independence, clinical utility or user understanding.",
-  "font_pdf_review": "All 13 PDFs checked: Type0 fonts have descendant FontDescriptor /FontFile2 embedded TrueType streams."
+  "font_pdf_review": "16 PDF figures with embedded TrueType fonts"
 }
