@@ -195,7 +195,7 @@
      pin.style.top=(y*size.sy)+'px';
    });
    homeView();
-   const leftBar=$('.map-heading').getBoundingClientRect(),rightBar=$('[data-motion-toggle]').getBoundingClientRect();
+   const leftBar=$('.map-heading').getBoundingClientRect(),rightBar=$('.sky-print:not([hidden]),.atlas-bar [data-light-switch]:not([hidden]),.atlas-bar [data-motion-toggle]').getBoundingClientRect();
    pins.forEach(p=>{
      const rawX=parseFloat(p.style.left)+size.ox;
      const x=clamp(rawX,p.offsetWidth/2+7,W-p.offsetWidth/2-7);
@@ -253,7 +253,15 @@
    selected=k;
    const place=pin.querySelector('.place-label').textContent;
    pins.forEach(p=>p.setAttribute('aria-pressed',String(p===pin)));
-   $('.arrival img').src=photo;$('.arrival img').alt=place+'的照片';
+   // Use a distinct element so a slow image never shows the previous station.
+   const old=$('.arrival img');
+   if(old.getAttribute('src')!==photo){
+      const preview=new Image(156,116);
+      preview.alt=place+'的照片';preview.decoding='async';
+      preview.className='is-pending';
+      preview.onload=preview.onerror=()=>preview.classList.remove('is-pending');
+      old.replaceWith(preview);preview.src=photo;
+   }
    $('.arrival-copy h3').textContent=place;$('.arrival-copy p').textContent=desc;
    $('.map-go').href=href+(fileMode?'index.html':'');$('.map-go span').textContent=action;
    hint.hidden=true;panel.hidden=false;

@@ -1,0 +1,94 @@
+/* Shared controls on the atlas and on its destinations. */
+.sky-mode{
+  height:44px;min-width:44px;flex-shrink:0;display:inline-flex;gap:7px;align-items:center;
+  white-space:nowrap;justify-content:center;padding:0 15px;
+  font:530 .9rem/1.35 var(--ui);border-radius:50px;letter-spacing:.04em;
+  background:rgb(250 254 255 / .86);color:var(--glass-ink);border:1px solid #ffffffbf;
+  box-shadow:var(--lift,0 2px 9px #071d3810);transition:color .32s,background-color .32s
+}
+.sky-mode .ico{width:19px;height:19px}
+.sky-mode .ico+.ico,html[data-hour="night"] .sky-mode .ico:first-child{display:none}
+html[data-hour="night"] .sky-mode .ico+.ico {display:block}
+.sky-mode:hover{background:#154e69;color:#fff}
+.sky-mode[aria-busy]{cursor:progress}
+html[data-motion="on"] .sky-mode[aria-busy] .ico{animation:signal .58s ease-in-out infinite alternate}
+[data-time-art] .view-night{opacity:0;pointer-events:none;transition:opacity .84s cubic-bezier(.3,.04,.21,1)}
+html[data-hour="night"] [data-time-art][data-lit="yes"] .view-night{opacity:1}
+html[data-hour="night"] .view-art:not([data-lit]) .view-day{opacity:.18}
+html[data-hour="night"] .map-heading{color:#fffcec;text-shadow:0 1px 5px #041433,0 1px 9px #031b2c}
+html[data-hour="night"] .map-heading .ico{filter:drop-shadow(0 0 6px #23487c)}
+html[data-hour="night"] .atlas-frame{background:#245577}
+html[data-hour="night"] .atlas-bar :is(.return-cabin,.sky-mode,.round-control,.sky-print),
+html[data-hour="night"] .map-hint,html[data-hour="night"] .zoom-set{
+  color:#f1fbff;border-color:#ddefff8c;background:#143355dd;box-shadow:0 2px 8px #0b234532
+}
+html[data-hour="night"] .zoom-set button{color:#f1fbff}
+html[data-hour="night"] .zoom-set button:hover:not(:disabled),html[data-hour="night"] .atlas-bar button:hover{background:#275678}
+html[data-hour="night"] .zoom-set button+button{border-color:#ddecfc66}
+html[data-hour="night"] .map-hint .ico{color:#bcfff1}
+html[data-hour="night"] .bank{opacity:.21}
+html[data-hour="night"] .atlas-bar .sky-mode .ico{color:#ffe5a9}
+html[data-hour="night"] .atlas{--salt:#effafff2}
+.map-evening,.map-evening img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;object-fit:fill}
+@media(max-width:935px),(max-height:540px){
+ .atlas-bar .sky-mode{padding:0;width:44px;height:44px}
+ .atlas-bar .sky-mode span{display:none}
+}
+@media(max-width:535px),(max-height:465px){
+  .atlas-bar .sky-mode{height:40px;width:40px;min-width:40px}
+  .atlas-bar .sky-mode .ico{width:18px;height:18px}
+  .atlas-bar:has(.sky-print:not([hidden])) .return-cabin span{display:none}
+  .atlas-bar:has(.sky-print:not([hidden])) .return-cabin{padding:0 9px}
+}
+@media(max-width:410px) {
+   .atlas-bar .return-cabin span{display:none}
+   .atlas-bar .return-cabin{padding-inline:8px}
+}
+@media(max-width:356px){
+ .atlas-bar{gap:4px;left:3%;right:3%}
+ .map-heading{gap:4px}
+ .atlas-bar :is(.sky-print,.return-cabin,.motion-toggle,.sky-mode){width:38px;min-width:38px;height:38px;min-height:38px;padding:0}
+ .map-heading .ico{width:28px}
+ .atlas-bar:has(.sky-print:not([hidden])) .map-heading .ico{display:none}
+ .map-heading h2{letter-spacing:.035em}
+}
+@media(prefers-reduced-motion:no-preference){
+  html[data-motion="on"]::view-transition-old(root){animation:leaving-island .43s ease-out both}
+  html[data-motion="on"]::view-transition-new(root){animation:arriving-island .52s ease-out both}
+  @keyframes leaving-island{to{opacity:0;filter:blur(3px)}}
+  @keyframes arriving-island{from{opacity:0;transform:translateY(6px)}}
+}
+html[data-motion="off"]::view-transition-group(*),html[data-motion="off"]::view-transition-old(*),html[data-motion="off"]::view-transition-new(*){animation:none}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}
+}
+
+/* The evening card is still luminous against the lake, with the same on-map
+   location, photo and controls. */
+html[data-hour=night] .atlas .arrival{
+  background:#183c5ce8;border:1px solid #c7edf9a3;box-shadow:0 12px 38px #0c25475c;color:#fffceb
+}
+html[data-hour=night] .atlas .arrival-copy p{color:#deebf5}
+html[data-hour=night] .atlas .map-go{color:#a8f5e4}
+html[data-hour=night] .atlas .arrival-close{color:#f3fbff}
+html[data-hour=night] .atlas .arrival-close:hover{background:#345976}
+html[data-hour=night] .atlas .arrival :focus-visible{outline-color:#ffdd94}
+html[data-shifting] :is(.view-night,.world-stop){transition:none!important}
+html[data-shifting]::view-transition-group(root){animation-duration:.77s;animation-timing-function:ease-in-out}
+html[data-shifting]::view-transition-old(root){animation:fade-lake .77s cubic-bezier(.38,.06,.24,1) both}
+html[data-shifting]::view-transition-new(root){animation:light-lake .77s cubic-bezier(.38,.06,.24,1) both}
+@keyframes fade-lake{to{opacity:0}}
+@keyframes light-lake{from{opacity:0}}
+html[data-motion="off"] :is(.world-stop,.world-stop *, .sky-mode,[data-time-art] .view-night){
+ transition:none!important;animation:none!important
+}
+html[data-motion=off] .world-stop :is(.waypoint,.onward-grid a):hover img{transform:none}
+@media(prefers-reduced-motion:reduce){
+  :is(.world-stop,.world-stop *, .sky-mode,[data-time-art] .view-night){transition:none!important;animation:none!important}
+  .world-stop :is(.waypoint,.onward-grid a):hover img{transform:none}
+}
+
+
+.arrival img{opacity:1;transition:opacity .26s ease}
+.arrival img.is-pending{opacity:0}
+html[data-motion=off] .arrival img{transition:none}

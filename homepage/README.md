@@ -2,6 +2,8 @@
 
 [24 号的夜行列车](https://aapan818-web.github.io/wdbc-feature-reduction/)从车窗望向湖心塔。点「开启旅程」可以在湖畔地图上选择地点。向下滚动可以看球场照片、英文介绍和旅行摄影。
 
+地图和五个栏目默认显示白天。点月亮看夜景，点太阳回到白天。浏览器允许本地存储时，换站和重新打开页面都会延续上一次的选择。列车封面保留原来的夜色。
+
 | 栏目 | 地标 | 从站点根目录进入 |
 | --- | --- | --- |
 | 运动 | 湖畔球场 | [比赛记录与相册](https://aapan818-web.github.io/wdbc-feature-reduction/sports/) |
@@ -26,7 +28,11 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 | 文件 | 用途 |
 | --- | --- |
 | `scripts/world.py` | 顶部问候、列车封面、站点名称、球场、地图、投篮与名片 |
-| `scripts/build_homepage.py` | 栏目正文、比赛记录、旅行摄影、相册及页面构建 |
+| `scripts/build_homepage.py` | 页面组合、照片顺序与静态资源版本 |
+| `scripts/chapters.py` | 五站的主题、文字、照片、研究项目入口与相邻站点 |
+| `homepage/assets/chapters.css` 和 `homepage/assets/chapters.js` | 各站的排版、轻动效、相册选景与数据预览 |
+| `homepage/assets/daylight.css` 和 `homepage/assets/daylight.js` | 地图与五站共享的昼夜选择和转场 |
+| `docs/assets/stops/` | 五站昼夜插画、缩略图和三种画幅的夜景地图 |
 | `homepage/content.json` 和 `homepage/icons.json` | 照片目录与图标 |
 | `homepage/assets/nightline.css` 和 `homepage/assets/stations.css` | 封面、地图、湖畔球场、远山与页脚 |
 | `homepage/assets/world.js` 和 `homepage/assets/crossing.js` | 地标、步行、缩放、列车与入场转场 |
@@ -35,6 +41,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 | `docs/assets/nightline/` 和 `docs/assets/gameday/` | 原创场景插画、动画素材、字体及许可证 |
 | `docs/assets/gallery/` 和 `docs/assets/social/` | 已选的 102 张网页照片与抖音名片 |
 
-自查时请在宽屏和竖屏查看两处滚动交界，试切换球场和旅行照片，点五个站点并用浏览器返回。由科研页进入课程项目，切换特征数量并检查报告下载链接。
+科研页的特征数切换使用 `docs/project/assets/results.js` 的现成结果，不会启动模型训练。
+
+自查时请在宽屏和竖屏查看两处滚动交界，试切换昼夜、球场和旅行照片，点五个站点并用浏览器返回。由科研页进入课程项目，切换特征数量并检查报告下载链接。
 
 场景为 AI 辅助制作的原创插画，人物与旅行摄影来自作者的真实照片。字体与图标的许可文件随网站保留。

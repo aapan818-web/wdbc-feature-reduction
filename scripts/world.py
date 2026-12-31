@@ -32,6 +32,10 @@ def motion_switch():
     return f"""<button type="button" class="round-control motion-toggle" data-motion-toggle aria-pressed="true" aria-label="暂停页面动画" hidden>
  <span class="motion-icon" aria-hidden="true"></span>{sym('NightPause')}{sym('NightPlay')}<span class="sr" data-motion-label>暂停动效</span></button>"""
 
+def sky_button():
+    return f"""<button type="button" class="sky-mode" data-light-switch hidden aria-label="切换到夜景" title="切换到夜景">
+    {sym('Moon')}{sym('Sun')}<span data-light-name>夜景</span></button>"""
+
 def masthead(slug):
     prefix='../' if slug else ''
     scene=(f'<a class="back-map" aria-label="回到地图" href="../#map-{slug}">{sym("Map")}<span>回到地图</span></a>') if slug else ''
@@ -91,8 +95,13 @@ def atlas():
     return f"""<dialog id="atlas" class="atlas" aria-labelledby="atlas-title">
  <div class="atlas-frame">
  <div class="land-stage" tabindex="0" role="group" aria-label="湖畔地图。点地标探索，方向键切换地点，按回车进入栏目。">
- <div class="land-board">
+ <div class="land-board" data-time-art>
  {vista_source('islands','daylight','湖心塔立在湖中，四座石桥分别连接球场、雪山小径、研究楼和宠物小屋。')}
+ <picture class="map-evening" aria-hidden="true">
+  <source media="(max-aspect-ratio: 17/20)" data-night-src="assets/stops/atlas-portrait-eve.webp">
+  <source media="(max-aspect-ratio: 5/4)" data-night-src="assets/stops/atlas-square-eve.webp">
+  <img class="view-night" data-night="assets/stops/atlas-eve.webp" alt="" draggable="false">
+ </picture>
  <canvas class="ripples" aria-hidden="true"></canvas>
  <img class="bank bank-a" aria-hidden="true" alt="" src="assets/nightline/mist.webp" draggable="false" fetchpriority="low">
  <img class="bank bank-b" aria-hidden="true" alt="" src="assets/nightline/mist.webp" draggable="false" fetchpriority="low">
@@ -102,7 +111,7 @@ def atlas():
  <div class="atlas-bar">
    <div class="map-heading">{sym('NightCompass')}<div><h2 id="atlas-title">湖畔地图</h2><p data-progress>已探索 0 / 5</p></div></div>
    <a hidden class="sky-print" href="assets/nightline/cabin.webp" download="Gavin-Pan-24.webp" aria-label="保存列车壁纸">{sym('Download')}<span>保存壁纸</span></a>
-   {motion_switch()}
+   {sky_button()}{motion_switch()}
    <button class="return-cabin" type="button" data-close-map aria-label="返回列车，关闭地图">{sym('NightBack')}<span>返回列车</span></button>
  </div>
  <div class="zoom-set" role="group" aria-label="地图视野">
