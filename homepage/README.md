@@ -1,42 +1,40 @@
-# Gavin Pan · 潘冠宇的个人网站
+# 潘冠宇 · Gavin Pan
 
-网站以篮球、运动和生活表达为主，全球卫生学习与研究经历作为另一面。首页包含英文人物介绍、五个栏目入口和作者提供的抖音名片；照片与详细内容在各自栏目中浏览。
+[24 号的夜行列车](https://aapan818-web.github.io/wdbc-feature-reduction/)从车窗望向湖心塔。点「开启旅程」可以在湖畔地图上选择地点。向下滚动可以看球场照片、英文介绍和旅行摄影。
 
-| 路径 | 内容 |
-| --- | --- |
-| `/` | 个人首页，人物封面、三种风景背景、栏目入口及抖音名片 |
-| `/sports/` | 比赛记录、篮球、腰旗橄榄球与其他运动，23 张照片 |
-| `/research/` | 全球卫生背景、参与经历、实习和 WDBC 公开数据项目 |
-| `/me/` | 自我介绍、爱好和生活照，17 张照片 |
-| `/places/` | 旅行与风景，55 张照片，可按山野、水边、城市、校园筛选 |
-| `/pets/` | 猫咪柠檬与路遇的小动物，7 张照片 |
+| 栏目 | 地标 | 从站点根目录进入 |
+| --- | --- | --- |
+| 运动 | 湖畔球场 | [比赛记录与相册](https://aapan818-web.github.io/wdbc-feature-reduction/sports/) |
+| 科研 | 研究楼 | [全球卫生、现场调查和课程项目](https://aapan818-web.github.io/wdbc-feature-reduction/research/) |
+| 日常 | 湖心塔 | [性格、爱好与生活片段](https://aapan818-web.github.io/wdbc-feature-reduction/me/) |
+| 旅行 | 远山小径 | [山野、水边、城市与校园](https://aapan818-web.github.io/wdbc-feature-reduction/places/) |
+| 宠物 | 宠物小屋 | [柠檬和路上遇见的小动物](https://aapan818-web.github.io/wdbc-feature-reduction/pets/) |
 
-路径相对于 GitHub Pages 站点根目录。每个栏目可以直接打开、复制链接和分享；没有创建外部短链服务。
+[WDBC 课程项目](https://aapan818-web.github.io/wdbc-feature-reduction/project/)保留独立入口。各栏目使用相对路径，地图的位置以 `#map` 或 `#map-places` 等链接表示。方向键切换地点，回车进入，Esc 返回。动画可以暂停，系统开启「减少动态效果」时保留手动选图。关闭 JavaScript 后仍可通过列车下方的五个链接进入各栏目。
 
-## 内容与构建
+## 维护个人页面
 
-- `content.json`：公开照片目录，包含文件名、尺寸、图注和分类。
-- `../scripts/build_homepage.py`：页面内容和结构；生成本目录下六份 HTML。
-- `assets/journal.css`、`assets/journal.js`：样式、筛选、分批展开与图片查看器。
-- `assets/atmosphere.css`、`assets/atmosphere.js`：风景背景、慢速缩放、背景切换、滚动入场及动效开关。
-- `../docs/assets/gallery/`：102 张去除元数据、保持比例的 WebP 网页图片。
-- `../scripts/build_site.py`：统一构建入口，同时保留课程项目展示页。
-
-修改内容或样式后，在仓库根目录运行：
+从仓库根目录运行以下命令即可只生成个人页和配套样式、脚本。无需运行分析或重建课程报告。
 
 ```sh
-python scripts/build_site.py
-python -m http.server 8000 --directory docs
+PYTHONPATH=scripts python3 -B -c 'import build_site as site; site.build_home({}, site.load_profile(), None)'
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-抖音区域使用作者提供的名片图片 `docs/assets/social/douyin-gavin-pan.jpg`，支持查看和保存原图，独立的号码输入框与复制按钮已移除。图片保留完整画面与原始像素，只清除元数据。原始生活照片、简历和其他联系方式不作为网站附件。
+然后在浏览器打开 [本机预览](http://127.0.0.1:8000/)。完整构建流程仍由 `scripts/build_site.py` 管理。直接编辑生成的 HTML 会在下一次构建时被覆盖。
 
-照片在栏目内按需加载。无 JavaScript 时，照片仍可浏览、点击打开，导航和抖音名片仍可用。图片查看器支持键盘方向键、Escape 关闭与触屏左右滑动。动画遵循减少动态效果设置。
+| 文件 | 用途 |
+| --- | --- |
+| `scripts/world.py` | 顶部问候、列车封面、站点名称、球场、地图、投篮与名片 |
+| `scripts/build_homepage.py` | 栏目正文、比赛记录、旅行摄影、相册及页面构建 |
+| `homepage/content.json` 和 `homepage/icons.json` | 照片目录与图标 |
+| `homepage/assets/nightline.css` 和 `homepage/assets/stations.css` | 封面、地图、湖畔球场、远山与页脚 |
+| `homepage/assets/world.js` 和 `homepage/assets/crossing.js` | 地标、步行、缩放、列车与入场转场 |
+| `homepage/assets/atmosphere.js` 和 `homepage/assets/journal.js` | 动效开关、照片选择、相册和看图 |
+| `homepage/assets/court.js` | 五球挑战 |
+| `docs/assets/nightline/` 和 `docs/assets/gameday/` | 原创场景插画、动画素材、字体及许可证 |
+| `docs/assets/gallery/` 和 `docs/assets/social/` | 已选的 102 张网页照片与抖音名片 |
 
-首页背景使用作者的湖泊、雪山、日落照片，可手动切换；开启动效时，每 12 秒切换一张。顶部可暂停动效，选择会保存在当前浏览器。首页离开视野或标签页进入后台时，背景播放暂停；手机端减小缩放幅度。系统开启“减少动态效果”时，采用静态背景，手动选图仍可使用。各栏目页配有不同的淡色风景，抖音区域使用海边晚霞作为衬底。背景图片均复用公开相册中的文件，原图及抖音名片的图像内容不变。
+自查时请在宽屏和竖屏查看两处滚动交界，试切换球场和旅行照片，点五个站点并用浏览器返回。由科研页进入课程项目，切换特征数量并检查报告下载链接。
 
-## 内容依据
-
-身份、赛事成绩、猫咪名称、旅行地点与双人合影展示范围来自作者确认。澳门大学邀请赛的最终名次为四强，证书的 First Prize 不被改写为冠军。科研经历据作者简历整理，参与职责与成果分别表述；在投稿件不展示。ENTP 是作者的自我标签。双人合影不标注关系。
-
-栏目组织参考 [Maggie Appleton](https://maggieappleton.com/) 的主题入口和 [Derek Sivers](https://sive.rs/) 的短路径；摄影排版参考 [Craig Mod](https://craigmod.com/) 的留白与图文层次。本站使用作者提供的照片和原创页面代码。
+场景为 AI 辅助制作的原创插画，人物与旅行摄影来自作者的真实照片。字体与图标的许可文件随网站保留。

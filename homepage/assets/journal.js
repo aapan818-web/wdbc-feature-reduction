@@ -65,11 +65,14 @@
     }, {passive:true});
   }
   document.querySelectorAll('[data-share]').forEach(button => {
+    // A file preview cannot represent the public version. Omit local paths and any query or tokens.
+    if (!/^https?:$/.test(location.protocol) || ['127.0.0.1','localhost','[::1]'].includes(location.hostname)) return;
+    const publicPage = new URL('./', location.origin + location.pathname).href;
     button.hidden = false;
     button.addEventListener('click', async () => {
       const status = document.querySelector('.share-status');
       try {
-        await navigator.clipboard.writeText(document.querySelector('link[rel=canonical]').href);
+        await navigator.clipboard.writeText(publicPage);
         status.textContent = '这一页的链接已复制。';
       } catch {
         status.textContent = '可以从浏览器地址栏复制本页链接。';

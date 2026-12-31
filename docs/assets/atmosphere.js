@@ -11,9 +11,9 @@
   try { paused = localStorage.getItem('gavin-motion-paused') === 'true'; } catch {}
   let motion = false, stageVisible = false, current = 0, sequence = 0, timer = null, scrollFrame = null;
   const stopTimer = () => { clearTimeout(timer); timer = null; };
-  const canPlay = () => motion && stageVisible && !document.hidden;
+  const canPlay = () => motion && stageVisible && !document.hidden && !document.querySelector('dialog[open]');
   const updateStageState = () => {
-    if (stage) stage.dataset.sceneVisible = String(stageVisible && !document.hidden);
+    if (stage) stage.dataset.sceneVisible = String(canPlay());
   };
   const schedule = () => {
     stopTimer();
@@ -90,6 +90,8 @@
     desktop.addEventListener('change',() => { stage.style.setProperty('--scene-shift','0px'); });
   }
   document.addEventListener('visibilitychange',() => { updateStageState(); schedule(); });
+  document.querySelectorAll('dialog').forEach(dialog =>
+    new MutationObserver(() => { updateStageState(); schedule(); }).observe(dialog,{attributes:true,attributeFilter:['open']}));
   syncMotion();
   if (motion && 'IntersectionObserver' in window) {
     const candidates = document.querySelectorAll('.section-heading,.portal,.record,.gallery-item,.timeline article,.experience-bottom>div,.research-project,.me-intro,.pet-intro,.next-pages,.follow-grid');
@@ -105,4 +107,43 @@
       observer.observe(item);
     });
   }
+})();
+
+/* The small film strip advances only on request. The original image stays
+   visible and accessible while the next photograph is being decoded. */
+(() => {
+  const reel = document.querySelector('.player-window');
+  if (!reel) return;
+  const next = reel.querySelector('.swap-photo');
+  const shots = [reel.querySelector('.portrait-frame'),
+                 ...reel.querySelector('template').content.querySelectorAll('.portrait-frame')];
+  const count = next.querySelector('[data-portrait-count]');
+  const status = reel.querySelector('.portrait-status');
+  const number = value => String(value).padStart(2,'0');
+  let index = 0;
+  next.hidden = false;
+  next.addEventListener('click',async()=>{
+    if(next.hasAttribute('aria-busy')) return;
+    next.setAttribute('aria-busy','true');
+    const i=(index+1)%shots.length, photo=shots[i], image=photo.querySelector('img');
+    try{
+      if(!reel.contains(photo)){
+        // Images in a template don't download until the viewer frames them.
+        photo.setAttribute('aria-hidden','true');
+        image.loading='eager';
+        reel.insertBefore(photo,reel.querySelector('.player-glass'));
+      }
+      if(!image.naturalWidth && image.complete) image.src=image.src;
+      await image.decode();
+      reel.dataset.active=String(i);
+      shots[index].setAttribute('aria-hidden','true');
+      shots[index].classList.remove('chosen');
+      photo.removeAttribute('aria-hidden');
+      photo.classList.add('chosen');
+      index=i;
+      count.textContent=number(i+1)+' / '+number(shots.length);
+      status.textContent='第 '+(i+1)+' 张，共 '+shots.length+' 张。'+image.alt;
+    }catch{status.textContent='照片加载失败，请重试。'}
+    finally{next.removeAttribute('aria-busy')}
+  });
 })();
