@@ -36,6 +36,27 @@
      bokeh:[[580,757,360,44],[992,847,187,56]],reflection:[[914,752,20,56],[787,753,16,40],[1074,837,19,54],[955,856,30,54]],
      rail:[[0,1013,697,7],[1,1062,702,9],[2,1119,710,11],[3,1167,718,13],[3.75,1193,726,15],[4.1,1206,735,15],[4.5,1202,746,16],[5.15,1174,759,18],[6,1117,777,20],[7,1031,796,23],[8,919,815,27],[9.05,785,830,29],[10.25,613,846,32],[11.1,486,856,34]],train:7.65,period:16.7,speed:.7,car:.835}
  };
+ // June service. Measure each bend in its own painting; the screen projection
+ // is shared with the moonlit train. Clip near-side cars behind the cat,
+ // the passenger and leaves in the foreground, not on top of the glass.
+ const morning={
+   wide:{w:1585,h:992,tower:[1159,432,119],sky:[497,225,346,72],
+     clip:[[716,459],[1570,455],[1562,650],[968,655],[937,632],[866,640],[805,622],[746,635]],
+     water:[[680,530,88,47],[930,524,347,66],[1155,530,42,61],[1310,516,175,56],[1250,653,296,37]],
+     rail:[[0,1259,485,7],[1,1328,488,8],[2,1396,495,10],[3,1462,505,12],[3.8,1499,515,13],[4.32,1519,526,15],[4.68,1523,534,16],[5.13,1511,546,17],[5.86,1467,562,19],[6.65,1401,577,22],[7.52,1314,591,25],[8.29,1223,604,27],[9.32,1083,622,30],[10.5,898,641,32],[11.4,740,658,35]],train:8.44,period:17.1,speed:.7,car:.795},
+   portrait:{w:903,h:1742,tower:[679,935,114],sky:[74,704,516,95],
+     clip:[[364,966],[901,948],[901,1191],[555,1183],[542,1127],[531,1115],[524,1080],[500,1100],[487,1101],[465,1088],[460,1124],[385,1142],[367,1115]],
+     water:[[485,1028,181,44],[683,1023,45,39],[724,1122,285,70],[837,1092,88,58]],
+     rail:[[0,738,985,8],[1,777,990,9],[2,816,996,11],[3,852,1006,13],[3.72,872,1015,16],[4.08,876,1022,17],[4.65,866,1032,18],[5.25,837,1045,20],[6,781,1060,22],[7,699,1077,24],[8,596,1095,28],[9,482,1110,31],[10.15,338,1130,32]],train:7.36,period:15.7,speed:.67,car:.90},
+   tablet:{w:1086,h:1448,tower:[787,780,110],sky:[168,549,556,81],
+     clip:[[475,804],[1078,786],[1078,1048],[505,991],[488,962],[475,910]],
+     water:[[609,868,219,52],[783,864,25,56],[907,968,254,51],[810,934,81,12]],
+     rail:[[0,872,827,8],[1,928,832,9],[2,981,841,11],[3,1022,852,12],[3.72,1041,862,15],[4.14,1048,871,16],[4.55,1041,882,17],[5.04,1016,894,18],[5.92,960,912,21],[6.91,881,930,24],[7.9,789,946,26],[8.85,676,961,28],[10.1,528,980,32],[10.67,453,989,34]],train:7.56,period:16.2,speed:.7,car:.88},
+   square:{w:1254,h:1254,tower:[915,665,112],sky:[166,436,442,74],
+     clip:[[512,678],[1238,664],[1244,880],[797,887],[748,865],[725,840],[668,854],[615,846],[542,819]],
+     water:[[734,749,328,41],[917,746,24,50],[1074,840,185,51],[942,868,69,34]],
+     rail:[[0,981,703,7],[1,1049,707,9],[2,1119,714,11],[3,1167,723,13],[3.75,1193,731,15],[4.1,1205,739,16],[4.48,1206,747,17],[5.04,1184,761,18],[6,1117,782,20],[7,1031,797,23],[8,919,815,27],[9.05,785,832,29],[10.25,613,849,32],[11.1,486,864,34]],train:7.76,period:16.8,speed:.7,car:.835}
+ };
  let nightRect,dayRect,nightTime=0,dayTime=0,loop=0,stamp=0,vistaVisible=true,flight=null,layer='';
  const comet=new Image();comet.decoding='async';comet.src='assets/nightline/comet.webp';
  function resolution(canvas,context,w,h,limit){
@@ -45,7 +66,7 @@
    context.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
  }
  function resizeNight(){
-   const k=type(),cfg=lines[k],W=vista.clientWidth,H=vista.clientHeight;
+   const k=type(),cfg=(root.dataset.hour==='night'?lines:morning)[k],W=vista.clientWidth,H=vista.clientHeight;
    const ratio=Math.max(W/cfg.w,H/cfg.h);
    const [ax,ay]=getComputedStyle(sky).objectPosition.split(' ').map(x=>parseFloat(x)/100);
    nightRect={x:(W-cfg.w*ratio)*ax,y:(H-cfg.h*ratio)*ay,W,H,cfg,ratio};
@@ -77,8 +98,81 @@
    };
    return [coord(1),coord(2),coord(3)]
  }
+ // The day train is drawn directly in the perspective of the railway.
+ // Sample both edges as they go around the bend. A single rotated rectangle
+ // would cut the corner and appear to reverse when a car crosses the apex.
+ function express(ctx,cfg,car,t){
+   const cab=car===0||car===5, rear=car===5;
+   const points=[];
+   const steps=20;
+   for(let i=0;i<=steps;i++){
+     points.push(project(cfg.rail,t-cfg.car*(rear?1-i/steps:i/steps)));
+   }
+   const nose=[.31,.61,.77,.88,.945,.98];
+   function panel(start,last,top,bottom,fill){
+     ctx.beginPath();
+     for(let i=start;i<=last;i++){
+       const [x,y,h]=points[i];
+       const upper=Math.min(cab?nose[i]??1:1,top);
+       ctx.lineTo(x,y-h*upper);
+     }
+     for(let i=last;i>=start;i--){
+       const [x,y,h]=points[i];
+       ctx.lineTo(x,y-h*bottom);
+     }
+     ctx.closePath();ctx.fillStyle=fill;ctx.fill()
+   }
+   // Dark bogies and shaded side, pearl roof, horizon reflected in the
+   // panoramic glazing. The yellow band becomes a pinstripe in the distance.
+   panel(cab?2:0,steps,.36,-.035,'#244359');
+   panel(0,steps,1,.08,'#325567');
+   panel(0,steps,.96,.145,'#f8f8e9');
+   panel(0,steps,.83,.76,'#badbe5');
+   panel(0,steps,.69,.40,'#116182');
+   panel(0,steps,.39,.31,'#e49130');
+   panel(0,steps,.22,.09,'#b4cfd6');
+   if(cab){
+     ctx.beginPath();
+     for(const [i,fraction] of [[0,.26],[1,.52],[2,.68],[3,.79],[6,.77],[4,.42],[1,.38]]){
+       const [x,y,h]=points[i];ctx.lineTo(x,y-h*fraction);
+     }
+     ctx.closePath();ctx.fillStyle='#153d55';ctx.fill();
+     panel(1,5,.59,.4,'#153d55');
+     panel(2,5,.65,.6,'#769eaf');
+     panel(0,1,.30,.21,'#ffffdd');
+   }
+   for(let i=cab?6:0;i<steps;i+=2){
+     const [x,y,h]=points[i], [u,v,r]=points[i+2];
+     ctx.beginPath();ctx.moveTo(x,y-h*.655);
+     ctx.lineTo(mix(x,u,.76),mix(y-h*.655,v-r*.655,.76));
+     ctx.lineTo(mix(x,u,.76),mix(y-h*.445,v-r*.445,.76));
+     ctx.lineTo(x,y-h*.445);ctx.closePath();ctx.fillStyle='#1a3b52';ctx.fill();
+   }
+   const [x,y,h]=points[steps];
+   ctx.strokeStyle='#314f61';ctx.lineWidth=Math.max(.5,h*.046);
+   ctx.beginPath();ctx.moveTo(x,y-h*.94);ctx.lineTo(x,y-h*.065);ctx.stroke();
+ }
+ function clearSky(c,cfg,t){
+   const [sx,sy,sw,sh]=cfg.sky;
+   // The birds bank gently in the free sky just above the distant peaks.
+   c.save();c.strokeStyle='#365f76';c.lineWidth=1.55;c.lineCap='round';
+   const u=((t+12)%34)/34;
+   const v=s(0,.13,u)*(1-s(.78,1,u));
+   for(let i=0;i<4;i++){
+     const x=sx+sw*u-i*19+Math.sin(t*.63+i)*3;
+     const y=sy+sh*(.55-.28*Math.sin(u*4))+(i%2?1:-1)*i*5+Math.sin(t*.98+i)*3;
+     const span=8-i*.76, beat=(1+Math.sin(t*3.83+i*.92+Math.sin(i+t*.9)))*2.3;
+     c.globalAlpha=v*(.68-i*.075);
+     c.beginPath();c.moveTo(x-span,y-beat);c.quadraticCurveTo(x-span*.28,y-beat*.84-1,x,y+1.7);
+     c.quadraticCurveTo(x+span*.39,y-beat*.79-1,x+span,y-beat-1);c.stroke();
+   }
+   c.restore();
+   c.globalCompositeOperation='lighter';
+   glitter(c,cfg.water,t,.63,pearlescent);
+   glitter(c,cfg.water.slice(0,2),t*.65,.36,warm);
+ }
  function train(ctx,cfg,clock) {
-   if(!comet.complete||!comet.naturalWidth)return;
+   if(!cfg.sky&&(!comet.complete||!comet.naturalWidth))return;
    const rail=cfg.rail, end=rail.at(-1)[0], now=(cfg.train+clock*cfg.speed)%cfg.period;
    if(now>end+cfg.car*6)return;
    ctx.save();ctx.beginPath();
@@ -88,10 +182,15 @@
    for(let car=count-1;car>=0;car--){
      const t=now-car*cfg.car;
      if(t<0||t>end+cfg.car)continue;
+     const visibility=s(0,.85,t)*(1-s(end-1.15,end+.33,t));
+     if(cfg.sky){
+       ctx.save();ctx.globalAlpha=visibility;
+       express(ctx,cfg,car,t);
+       ctx.restore();continue;
+     }
      const [x1,y1,h1]=project(rail,t),[x2,y2,h2]=project(rail,t-cfg.car);
      const dx=x2-x1,dy=y2-y1,h=(h1+h2)/2;
      const src=car===0?[13,351]:car===count-1?[734,341]:[361,376];
-     const visibility=s(0,.85,t)*(1-s(end-1.15,end+.33,t));
      ctx.save();ctx.translate(x1,y1+1);
      // Orthographic projection of the car body follows the bridge rather than rotating like a billboard.
      // At the far apex only a sliver of the side is visible. Centring the
@@ -130,6 +229,7 @@
    c.clearRect(0,0,W,H);
    c.save();c.translate(x,y);c.scale(ratio,ratio);
    train(c,cfg,t);
+   if(cfg.sky){clearSky(c,cfg,t);c.restore();return}
    c.globalCompositeOperation='lighter';
    const [mx,my]=cfg.moon;
    light(c,pearlescent,mx,my,91,91,.09+.04*Math.sin(t*.64));
@@ -226,7 +326,8 @@
    balance()
  }
  function fly(size,tower,back=false,done=null){
-   if(!canMove()||!lens.animate||!nightRect||!sky.naturalWidth||document.hidden){done?.();return}
+   const windowImage=root.dataset.hour==='night'?lens.querySelector('.view-night'):sky;
+   if(!canMove()||!lens.animate||!nightRect||!windowImage.naturalWidth||document.hidden){done?.();return}
    finish();
    const record={animations:[],done};flight=record;
    balance();
@@ -255,6 +356,9 @@
        }
        run(el,cloud)
      }
+     for(const item of [$('.window-haze'),$('.descend')]){
+       run(item,[{offset:0,opacity:1},{offset:.045,opacity:1},{offset:.18,opacity:0},{offset:1,opacity:0}]);
+     }
      for(const item of [$('.over-sky'),$('.scene-story'),$('.quick-travel')]){
        run(item,[{offset:0,opacity:1,translate:'0 0'},{offset:.052,opacity:.95,translate:'0 0'},
          {offset:.168,opacity:0,translate:item.matches('.quick-travel')?'0 13px':'0 -12px'},{offset:1,opacity:0}])
@@ -271,6 +375,10 @@
  }
  veil.addEventListener('click',finish);
  window.Nightline={onMap,fly,finish};
+ window.addEventListener('lake-light',()=>{
+   if(flight)finish();
+   resizeNight();balance();
+ });
  resizeNight();
  if(atlas.open){
    const board=$('.land-board');

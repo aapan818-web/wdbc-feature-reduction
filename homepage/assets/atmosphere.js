@@ -29,12 +29,16 @@
     const image = frame.querySelector('img');
     if (manual) stopTimer();
     try {
-      if (image.dataset.src) {
-        image.src = image.dataset.src;
-        image.loading = 'eager';
-        delete image.dataset.src;
+      if (window.LakeLight && frame.hasAttribute('data-time-art')) {
+        await window.LakeLight.ready(frame);
+      } else {
+        if (image.dataset.src) {
+          image.src = image.dataset.src;
+          image.loading = 'eager';
+          delete image.dataset.src;
+        }
+        await image.decode();
       }
-      await image.decode();
       if (request !== sequence || (!manual && !canPlay())) return;
       frames.forEach((item,i) => item.classList.toggle('is-active',i === index));
       sceneButtons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)));
@@ -46,6 +50,7 @@
       if (manual) schedule();
     }
   }
+  addEventListener('lake-light',schedule);
   const syncMotion = () => {
     motion = !paused && !reduce.matches;
     root.dataset.motion = motion ? 'on' : 'off';

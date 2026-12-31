@@ -101,6 +101,16 @@
  const pointers=new Map();
  const marked=()=>/^#map(?:-(sports|me|research|places|pets))?$/.exec(location.hash);
  const reward=$('.sky-print');
+ function wallpaper(){
+   if(!plate)return;
+   // Keep the commemorative night plate. By day save the full window
+   // artwork, including its own tablet crop when available.
+   const evening=root.dataset.hour==='night';
+   const day=document.querySelector('.rail-illustration');
+   reward.href=evening?'assets/nightline/cabin'+plate.suffix+'.webp':day.currentSrc||day.src;
+ }
+ addEventListener('lake-light',wallpaper);
+ document.querySelector('.rail-illustration')?.addEventListener('load',wallpaper);
  const updateProgress=()=>{
    $('[data-progress]').textContent='已探索 '+visited.size+' / '+pins.length;
    reward.hidden=visited.size!==pins.length;
@@ -175,7 +185,7 @@
    if(!atlas.open)return;
    resetTouch();showHover();
    const type=kind();plate=plates[type];
-   reward.href='assets/nightline/cabin'+plate.suffix+'.webp';
+   wallpaper();
    const W=stage.clientWidth,H=stage.clientHeight, ratio=plate.w/plate.h;
    let w=Math.max(W,H*ratio),h=w/ratio;
    // Limit cropping at tablet and very wide aspect ratios, so both far islands remain usable.
@@ -382,14 +392,14 @@
    if(trigger.hasAttribute('aria-busy'))return;
    const id=++launchId, from=location.href;
    trigger.setAttribute('aria-busy','true');
-   // Both pictures are requested with the document. Avoid exposing a blank atlas on slow connections.
+   // Wait for the selected light and image before starting the camera.
    try {
-     if(!image.complete||!image.naturalWidth)await image.decode();
+     if(window.LakeLight)await window.LakeLight.ready(board);
+     else if(!image.complete||!image.naturalWidth)await image.decode();
    } catch {
-     if(!image.naturalWidth){
-       trigger.removeAttribute('aria-busy');trigger.querySelector('span').textContent='重新加载地图';
-       image.src=image.currentSrc||image.src;return;
-     }
+     trigger.removeAttribute('aria-busy');trigger.querySelector('span').textContent='重新加载地图';
+     if(!image.naturalWidth)image.src=image.currentSrc||image.src;
+     return;
    }
    if(id!==launchId||from!==location.href){trigger.removeAttribute('aria-busy');return}
    trigger.removeAttribute('aria-busy');trigger.querySelector('span').textContent='开启旅程';
@@ -397,7 +407,11 @@
    history.pushState({gavinView:'atlas'},'','#map');
    syncHash(true);
  });
- function leave(){
+ async function leave(){
+   if(window.LakeLight?.busy&&!atlas.dataset.flying){
+     // Do not run the entire return underneath a screen transition.
+     try{await window.LakeLight.ready(document.querySelector('.cabin-lens'))}catch{}
+   }
    if(!atlas.open||atlas.dataset.flying==='return')return;
    const close=()=>{if(atlas.open)atlas.close()};
    if(!reduce()&&window.Nightline&&!atlas.dataset.flying&&scrollY<2){
@@ -425,7 +439,11 @@
    if(!reduce()||!atlas.open||!paths)return;
    settle();commitCamera()
  }).observe(root,{attributes:true,attributeFilter:['data-motion']});
- image.addEventListener('load',()=>{if(atlas.open&&!atlas.dataset.flying)setup()});
+ // The plate is measured from the viewport. A late load must not reset an
+ // already zoomed or panned map, especially after changing the lighting.
+ image.addEventListener('load',()=>{
+   if(atlas.open&&!atlas.dataset.flying&&size?.type!==kind())setup();
+ });
  window.addEventListener('hashchange',()=>syncHash());
  window.addEventListener('pageshow',()=>syncHash());
  syncHash();

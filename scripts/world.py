@@ -32,8 +32,9 @@ def motion_switch():
     return f"""<button type="button" class="round-control motion-toggle" data-motion-toggle aria-pressed="true" aria-label="暂停页面动画" hidden>
  <span class="motion-icon" aria-hidden="true"></span>{sym('NightPause')}{sym('NightPlay')}<span class="sr" data-motion-label>暂停动效</span></button>"""
 
-def sky_button():
-    return f"""<button type="button" class="sky-mode" data-light-switch hidden aria-label="切换到夜景" title="切换到夜景">
+def sky_button(home=False):
+    control='data-home-light' if home else 'data-light-switch'
+    return f"""<button type="button" class="sky-mode" {control} hidden aria-label="切换到夜景" title="切换到夜景">
     {sym('Moon')}{sym('Sun')}<span data-light-name>夜景</span></button>"""
 
 def masthead(slug):
@@ -48,7 +49,7 @@ def masthead(slug):
   <img class="monogram" src="{prefix}assets/nightline/monogram.webp" width="64" height="60" alt="">
   <span class="signature">潘冠宇</span>
  </a>
- <div class="head-actions">{scene}{motion_switch()}
+ <div class="head-actions">{scene}{sky_button(True)}{motion_switch()}
  <details class="index-menu"><summary class="round-control" aria-label="栏目目录">{sym('NightMenu')}{sym('NightClose')}</summary>
   <nav aria-label="栏目目录"><a href="{prefix or '#player'}">{sym('House')}{'首页' if slug else '个人介绍'}</a>{quicklinks(slug)}
   <a href="#follow">{sym('Music2')}抖音名片</a></nav></details>
@@ -75,13 +76,13 @@ def follow(slug):
 
 def vista_source(name, cls, alt):
     priority='high' if name=='rail' else 'low'
-    directory='assets/nightline/'+name
+    directory='assets/sunrise/express' if name=='rail' else 'assets/nightline/'+name
     boundary='17/25' if name=='rail' else '17/20'
     tablet=f'<source media="(max-aspect-ratio: 17/20)" srcset="{directory}-tablet.webp">' if name=='rail' else ''
     return f"""<picture class="{cls}">
     <source media="(max-aspect-ratio: {boundary})" srcset="{directory}-portrait.webp">{tablet}
     <source media="(max-aspect-ratio: 5/4)" srcset="{directory}-square.webp">
-    <img class="{'atlas-illustration' if name=='islands' else 'rail-illustration'}" fetchpriority="{priority}" draggable="false" src="{directory}.webp" alt="{alt}" width="1586" height="992">
+    <img class="{'atlas-illustration' if name=='islands' else 'rail-illustration view-day'}" loading="lazy" fetchpriority="{priority}" draggable="false" src="{directory}.webp" alt="{alt}" width="{1585 if name=='rail' else 1586}" height="992">
    </picture>"""
 
 def atlas():
@@ -133,7 +134,7 @@ def challenge():
  <header class="game-head"><div><span lang="en">GAVIN’S COURT</span><h2 id="shot-title">五球挑战</h2></div>
  <div class="score"><span>命中 <b data-hits>0</b> / 5</span><span>最佳 <b data-best>0</b></span></div>
  <button class="round-control" type="button" aria-label="关闭投篮挑战" data-close-game>{sym('X')}</button></header>
- <div class="arcade-court"><canvas width="1000" height="560" role="img" aria-label="落日下的篮球场，24 号球员正面向篮筐"></canvas>
+ <div class="arcade-court"><canvas width="1000" height="560" role="img" aria-label="湖畔球场，24 号球员正面向篮筐"></canvas>
  <div class="shot-pips" aria-label="每球结果" role="img">{'<i></i>'*5}</div>
  <div class="game-result" hidden><p lang="en">FINAL SCORE</p><strong></strong><span></span></div></div>
  <div class="game-body">
@@ -147,10 +148,17 @@ def challenge():
  </div></div></dialog>"""
 
 def cover(img,scenery,controls):
-    return f"""<section class="vista" aria-label="潘冠宇的夜行列车">
- <div class="cabin-lens">
- {vista_source('rail','panorama','穿着红色 24 号球衣的潘冠宇与白猫坐在窗边，望向雪山下的湖心塔。')}
+    return f"""<section class="vista" aria-label="潘冠宇的湖畔列车">
+ <div class="cabin-lens" data-time-art="train" role="img" aria-label="穿着红色 24 号球衣的潘冠宇与白猫坐在窗边，望向雪山下的湖心塔。">
+ {vista_source('rail','panorama','')}
+ <picture class="panorama evening-rail" aria-hidden="true">
+  <source media="(max-aspect-ratio: 17/25)" data-night-src="assets/nightline/rail-portrait.webp">
+  <source media="(max-aspect-ratio: 17/20)" data-night-src="assets/nightline/rail-tablet.webp">
+  <source media="(max-aspect-ratio: 5/4)" data-night-src="assets/nightline/rail-square.webp">
+  <img class="view-night" data-night="assets/nightline/rail.webp" width="1586" height="992" fetchpriority="high" draggable="false" alt="">
+ </picture>
  <canvas class="window-fx" aria-hidden="true"></canvas></div>
+ <div class="window-haze" aria-hidden="true"></div>
  <div class="scene-story">
  <p class="player-label"><span class="number"><strong>#24</strong></span><span>北大二队</span><span class="slash" aria-hidden="true">/</span><span>锋卫摇摆人</span></p>
  <h1 lang="en">Gavin Pan</h1>
@@ -163,8 +171,9 @@ def cover(img,scenery,controls):
  <a class="descend" href="#player" aria-label="向下看个人介绍">{sym('ChevronDown')}</a>
  </section>
 
- <section id="player" class="court-stop" aria-labelledby="profile-name">
- <img class="lakeside" src="assets/nightline/sideline.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
+ <section id="player" class="court-stop" data-time-art="court" aria-labelledby="profile-name">
+ <img class="lakeside view-day" src="assets/sunrise/morning-court.webp" width="1840" height="855" alt="" loading="lazy" decoding="async" fetchpriority="low">
+ <img class="lakeside view-night" data-night="assets/nightline/sideline.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
  <div class="profile-block wrap">
   <figure class="player-window" aria-label="我的球场相册">
    <div class="portrait-frame" data-portrait="0">{img(205)}</div>
@@ -179,7 +188,7 @@ def cover(img,scenery,controls):
    <template class="next-portraits"><div class="portrait-frame" data-portrait="1">{img(210)}</div><div class="portrait-frame" data-portrait="2">{img(208)}</div></template>
   </figure>
   <div class="profile-info">
-   <p class="stop-heading">{sym('NightBall')}<span>湖畔球场</span><small lang="en">Courtside</small></p>
+   <p class="stop-heading">{sym('NightBall')}<span>湖畔球场</span><small lang="en">Courtside</small>{sky_button(True)}</p>
    <h2 id="profile-name" lang="en">Hi, I’m Gavin.</h2>
    <p class="bio" lang="en">I’m a first-year master’s student in Global Health at Peking University. I wear No. 24 and play guard and forward for PKU’s second team. I also play flag football for PKU DRAGONS.</p>
    <p class="team-line"><span>{sym('NightBall')}北大二队 · 医学队长</span><span>{sym('Flag')}北大 DRAGONS</span></p>
@@ -192,13 +201,14 @@ def cover(img,scenery,controls):
  </section>
  <section id="journal" class="journey" data-scenic-stage aria-labelledby="journey-name">
  {scenery}<div class="journey-content wrap">
- <p class="stop-heading">{sym('NightRange')}<span>远山小径</span><small lang="en">Travel journal</small></p>
+ <p class="stop-heading">{sym('NightRange')}<span>远山小径</span><small lang="en">Travel journal</small>{sky_button(True)}</p>
  <h2 id="journey-name">球场外的风景</h2>
  <a class="text-action" href="places/">{sym('Camera')}旅行相册{sym('NightArrow')}</a>
  </div>{controls}</section>
  {atlas()}{challenge()}"""
 
 def game_invite():
-    return f"""<section class="wrap arcade-invite" hidden data-court-promo>
- <img src="../assets/gameday/gavin-evening.webp" alt="24 号球衣和柠檬的黄昏像素插画" width="1774" height="887" loading="lazy">
- <div><p lang="en">AFTER HOURS</p><h2>留五球给你。</h2><a class="primary" href="#shoot" aria-haspopup="dialog" aria-controls="game" data-open-game hidden>{sym('Gamepad2')}投篮挑战</a></div></section>{challenge()}"""
+    return f"""<section class="wrap arcade-invite" hidden data-court-promo data-time-art="promo">
+ <img class="view-day" src="../assets/sunrise/courtside.webp" alt="球场边，穿 24 号球衣的我和柠檬坐在长椅上。" width="1774" height="887" loading="lazy">
+ <img class="view-night" data-night="../assets/gameday/gavin-evening.webp" alt="" width="1774" height="887">
+ <div><p lang="en" data-game-time>FIVE SHOTS</p><h2>留五球给你。</h2><a class="primary" href="#shoot" aria-haspopup="dialog" aria-controls="game" data-open-game hidden>{sym('Gamepad2')}投篮挑战</a></div></section>{challenge()}"""

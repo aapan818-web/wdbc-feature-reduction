@@ -1,12 +1,12 @@
-/* Only on the personal landing page. The lake, the court and the first
-   photograph all meet at the same night value; the map stays in daylight. */
+/* The three landscapes share a common edge tone. The dawn palette and
+   paired photographs live in sunrise.css. */
 .page-home {
   --midnight:#061529; --silk:#f8f6ec; --sky:#abe9f7;
   --gutter:min(1200px,86%); --nightline:rgb(132 210 235 / .26);
   color:var(--silk); background:var(--midnight);
 }
-.vista::before {
-  content:""; position:absolute; inset:auto 0 -1px; z-index:0; height:18%;
+.window-haze {
+  position:absolute; inset:auto 0 -1px; z-index:0; height:18%;
   background:linear-gradient(180deg,transparent,rgba(6,21,41,.19) 39%,var(--midnight) 99%);
   pointer-events:none
 }
@@ -22,7 +22,7 @@ html[data-motion="on"] .descend .ico {animation:next-station 3s ease-in-out infi
   0%,100%{transform:translateY(-2px);opacity:.57}
   50%{transform:translateY(3px);opacity:.99}
 }
-html[data-flying] .descend,html[data-flying] .vista::before {opacity:0}
+html[data-flying] .descend,html[data-flying] .window-haze {opacity:0}
 @media (max-height:800px),(max-aspect-ratio:4/5) and (max-height:895px) {
   .descend{display:none}
 }

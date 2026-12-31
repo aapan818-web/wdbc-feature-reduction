@@ -1,8 +1,10 @@
 # 潘冠宇 · Gavin Pan
 
-[24 号的夜行列车](https://aapan818-web.github.io/wdbc-feature-reduction/)从车窗望向湖心塔。点「开启旅程」可以在湖畔地图上选择地点。向下滚动可以看球场照片、英文介绍和旅行摄影。
+[24 号的湖畔列车](https://aapan818-web.github.io/wdbc-feature-reduction/)从车窗望向湖心塔。点「开启旅程」可以在湖畔地图上选择地点。向下滚动可以看球场照片、英文介绍和旅行摄影。
 
-地图和五个栏目默认显示白天。点月亮看夜景，点太阳回到白天。浏览器允许本地存储时，换站和重新打开页面都会延续上一次的选择。列车封面保留原来的夜色。
+第一次坐上列车时，窗外是白天。点月亮看夜景，点太阳回到白天。列车、湖畔球场、旅途摄影、地图、五个栏目和投篮挑战共享所选时段。浏览器允许本地存储时，换站或再次到访会延续上次的选择。
+
+沿着这片湖往下走，可以在[湖畔球场](https://aapan818-web.github.io/wdbc-feature-reduction/#player)翻球场照片，在[远山小径](https://aapan818-web.github.io/wdbc-feature-reduction/#journal)看两组旅行实拍。白天是山谷、湖面和热气球，夜景是雪山、云雾和日落。两组照片按位置对应。
 
 | 栏目 | 地标 | 从站点根目录进入 |
 | --- | --- | --- |
@@ -31,7 +33,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 | `scripts/build_homepage.py` | 页面组合、照片顺序与静态资源版本 |
 | `scripts/chapters.py` | 五站的主题、文字、照片、研究项目入口与相邻站点 |
 | `homepage/assets/chapters.css` 和 `homepage/assets/chapters.js` | 各站的排版、轻动效、相册选景与数据预览 |
-| `homepage/assets/daylight.css` 和 `homepage/assets/daylight.js` | 地图与五站共享的昼夜选择和转场 |
+| `homepage/assets/daylight.css` 和 `homepage/assets/daylight.js` | 全站昼夜选择、图片加载和转场 |
+| `homepage/assets/sunrise.css` 和 `docs/assets/sunrise/` | 白天的首页配色、四幅列车构图、湖畔球场和投篮场景 |
 | `docs/assets/stops/` | 五站昼夜插画、缩略图和三种画幅的夜景地图 |
 | `homepage/content.json` 和 `homepage/icons.json` | 照片目录与图标 |
 | `homepage/assets/nightline.css` 和 `homepage/assets/stations.css` | 封面、地图、湖畔球场、远山与页脚 |
@@ -42,6 +45,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 | `docs/assets/gallery/` 和 `docs/assets/social/` | 已选的 102 张网页照片与抖音名片 |
 
 科研页的特征数切换使用 `docs/project/assets/results.js` 的现成结果，不会启动模型训练。
+
+列车图按屏幕宽高比切换四套构图。调整构图时，同时核对 `scripts/world.py`、`scripts/build_homepage.py` 中的画幅选择和 `homepage/assets/crossing.js` 中的轨道、遮挡范围与塔的位置。脚本会在切换前载入画面，并在浏览器允许时使用 `gavin-lake-light` 记住时段。浏览器或页面设置为减少动效时，可直接切换和进出地图。
 
 自查时请在宽屏和竖屏查看两处滚动交界，试切换昼夜、球场和旅行照片，点五个站点并用浏览器返回。由科研页进入课程项目，切换特征数量并检查报告下载链接。
 

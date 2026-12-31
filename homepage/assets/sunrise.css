@@ -1,0 +1,206 @@
+/* Daybreak. The three sections meet on the same pale blue. All original
+   night plates keep their composition, typography and scroll positions. */
+.sky-mode[data-home-light]{
+  color:#0d3b56;background:#f6fcffbf;border-color:#f6fcffeb;
+  box-shadow:0 2px 12px #10314812;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)
+}
+.over-sky [data-home-light]{height:clamp(44px,2.95vw,58px);font-size:clamp(.9rem,1.05vw,1.12rem)}
+.page-home .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0}
+.stop-heading{position:relative}
+.stop-heading [data-home-light]{
+  top:50%;right:0;transform:translateY(-50%);height:36px;font-size:.81rem;font-weight:500;gap:5px;padding:0 12px;
+  letter-spacing:.04em;position:absolute;text-shadow:none
+}
+.stop-heading [data-home-light]:before{content:'';position:absolute;inset:-5px -1px}
+.stop-heading [data-home-light] .ico{
+  width:17px;height:17px;color:inherit;box-shadow:none;border:0;padding:0;background:none
+}
+html[data-hour=night] [data-home-light]{
+  color:#fff9e8;background:#102e4987;box-shadow:none;border-color:#fff4dfaa
+}
+html[data-hour=night] [data-home-light] .ico{color:#ffe4aa}
+html [data-home-light]:is(:hover,:focus-visible){background:#144968;color:white}
+html[data-hour=night] [data-home-light]:is(:hover,:focus-visible){background:#235073;border-color:#b2f0fa}
+.scene-frame .view-night{position:absolute;inset:0}
+/* Hold the initial frame at the selected time even on slow networks. */
+html[data-hour=night] .cabin-lens:not([data-lit]) .window-fx{visibility:hidden}
+html[data-hour=night] .land-board:not([data-lit]){background:#245577}
+html[data-hour=night] .passage img{filter:brightness(.82) sepia(.27) hue-rotate(165deg) saturate(2.2)}
+html:not([data-hour=night]) .page-home{
+  --ink:#0a2c48;--sea:#09546c;--midnight:#eaf5fa;--silk:var(--ink);--sky:var(--sea);
+  --nightline:#376a852e;color:var(--ink);background:var(--midnight)
+}
+html:not([data-hour=night]) .vista{
+  color:var(--ink);background:linear-gradient(#8acbfc 20%,#c9ebf9 48%,#72c3d8 72%,var(--midnight));
+  --milk:var(--ink);--ice:var(--sea)
+}
+html:not([data-hour=night]) .window-haze{
+  height:25%;
+  background:linear-gradient(180deg,transparent,#ebf7fc36 23%,#e9f6fbc9 57%,var(--midnight) 92%)
+}
+/* A little bounce light on the glass behind the header and the ticket. */
+html:not([data-hour=night]) .cabin-lens::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,#eff9ff9c,transparent 12%),
+    radial-gradient(ellipse 32% 21% at 78% 29%,#e6f7ff7d,transparent)
+}
+html:not([data-hour=night]) .over-sky{color:var(--ink)}
+/* Soften the window rail beneath the bilingual greeting. The fade has no
+   hard boundary and is removed along with the header during departure. */
+html:not([data-hour=night]) .over-sky::before{
+  content:"";position:absolute;inset:0 0 auto;pointer-events:none;
+  height:calc(1.25 * var(--head-size) + var(--safe-y));
+  background:linear-gradient(90deg,#f9f4e8a3,#eaf7ffb0 41%,#e7f7ff9e 60%,#d2edff18);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  mask-image:linear-gradient(#000 5%,#000b 61%,transparent);
+  -webkit-mask-image:linear-gradient(#000 5%,#000b 61%,transparent)
+}
+html:not([data-hour=night]) .over-sky .monogram{
+  filter:brightness(.28) sepia(1) hue-rotate(155deg) saturate(2.2)
+}
+html:not([data-hour=night]) .over-sky .signature{color:var(--ink);border-color:#163d5f75}
+html:not([data-hour=night]) .over-sky :is(.signature,.hello,.hello p[lang=en]){
+  text-shadow:0 1px 2px #fff8,0 0 9px #fff8;color:#092843
+}
+html:not([data-hour=night]) .over-sky .hello:before,html:not([data-hour=night]) .over-sky .hello:after{border-color:#082f5066}
+html:not([data-hour=night]) .over-sky .round-control{background:#f3fbffad;border:1px solid #fff9;color:var(--ink)}
+html:not([data-hour=night]) .over-sky .round-control:is(:hover,:focus-visible),html:not([data-hour=night]) .over-sky .index-menu[open] .round-control{
+  background:#154c69;border-color:#154c69;color:white
+}
+html:not([data-hour=night]) .over-sky .index-menu nav{
+  background:#f6fcfffa;color:#123653;border-color:#fbfefe;box-shadow:0 15px 56px #082f5221
+}
+html:not([data-hour=night]) .over-sky .index-menu nav a .ico{color:#13738b}
+html:not([data-hour=night]) .over-sky .index-menu nav a:hover{background:#dfedf9;color:#064d65}
+html:not([data-hour=night]) .vista .scene-story,html:not([data-hour=night]) .scene-story h1,html:not([data-hour=night]) .portal-actions a{
+  text-shadow:0 1px 2px #ffffff61,0 0 14px #d9f4ff75
+}
+html:not([data-hour=night]) .player-label{color:#123657;font-weight:550}
+html:not([data-hour=night]) .player-label::after{border-color:#00648680}
+html:not([data-hour=night]) .number{color:#0f395a;border-color:#095c7d;box-shadow:inset 0 0 10px #f1ffff5c}
+html:not([data-hour=night]) .number:before,html:not([data-hour=night]) .number:after{border-color:#00607a;box-shadow:0 0 5px #ffffff8a}
+html:not([data-hour=night]) .number:after{background:#f0ffff}
+html:not([data-hour=night]) .portal-actions .depart{color:#034c65;font-weight:640}
+html:not([data-hour=night]) .depart .ico{filter:none}
+html:not([data-hour=night]) .depart:after{border-color:#047a89;box-shadow:0 1px 5px #eeffff9e}
+html:not([data-hour=night]) .challenge-link:before{border-color:#15364c69}
+html:not([data-hour=night]) .portal-actions a:is(:hover,:focus-visible){color:#002747;text-shadow:0 0 9px white}
+html:not([data-hour=night]) .quick-travel{color:#0c3454}
+html:not([data-hour=night]) .quick-travel:before{
+  box-shadow:none;filter:none;
+  background:linear-gradient(90deg,#02718f,#05748b 78%,#3b8294 92%,transparent)
+}
+html:not([data-hour=night]) .quick-travel .stop{text-shadow:0 1px 3px #fffe}
+html:not([data-hour=night]) .quick-travel .stop-icon{background:#f4fcfe;border-color:#056582;box-shadow:0 0 7px #f6ffffab}
+html:not([data-hour=night]) .stop.is-lit .stop-icon,html:not([data-hour=night]) .quick-travel:not(:has(.is-lit)) .stop:first-child .stop-icon{
+  color:#f5feff;border-color:#dffeff;background:#066a82;
+  box-shadow:0 0 0 1px #04627b,0 4px 15px #0a667642,inset 0 0 9px #90f4ff5c
+}
+html:not([data-hour=night]) .quick-travel .stop:is(:hover,:focus-visible) .stop-name{color:#006570}
+html:not([data-hour=night]) .descend{color:#10516b}
+html:not([data-hour=night]) .descend .ico{filter:none}
+
+/* The sideline is the same shoreline seen from the train. */
+html:not([data-hour=night]) .court-stop::after{
+  background:linear-gradient(180deg,var(--midnight),#ebf6fba8 6%,transparent 27%,transparent 73%,var(--midnight)),
+    linear-gradient(90deg,transparent 24%,#edf8fa70 40%,#f7fcffea 57%,#f7fcffe0 77%,#edf9ff40 96%,transparent)
+}
+html:not([data-hour=night]) .player-window{
+  color:#fafdff;
+  box-shadow:0 0 0 1px #fff,0 0 0 5px #f6fdffa6,0 0 0 6px #468a992b,0 18px 56px #002d5436
+}
+html:not([data-hour=night]) .court-stop .profile-info,html:not([data-hour=night]) .page-home .journey-content{text-shadow:0 1px 3px #fffa}
+html:not([data-hour=night]) .stop-heading{color:var(--ink)}
+html:not([data-hour=night]) .stop-heading>.ico{
+  color:#edfaff;background:#11677a;border-color:#e0f4ff;
+  box-shadow:0 0 0 1px #07688355,0 3px 12px #0b6f8333
+}
+html:not([data-hour=night]) .page-home .stop-heading small{color:var(--sea)}
+html:not([data-hour=night]) .stop-heading small::before{background:linear-gradient(90deg,#0d5977,#09597140)}
+html:not([data-hour=night]) .court-stop .profile-info .bio{color:#213e55}
+html:not([data-hour=night]) .court-stop .team-line{color:#0d3a55}
+html:not([data-hour=night]) .court-stop .achievement{color:#83401b;font-weight:540}
+html:not([data-hour=night]) .court-stop .hobby-list{color:#2f4e65}
+html:not([data-hour=night]) .court-stop .profile-info blockquote{color:#204663;border-color:#0d7486b0}
+html:not([data-hour=night]) .court-stop .story-actions a,html:not([data-hour=night]) .journey .text-action{
+  color:#054763;border-color:#36709585
+}
+html:not([data-hour=night]) .court-stop .story-actions a:hover,html:not([data-hour=night]) .journey .text-action:hover,
+html:not([data-hour=night]) .page-home .footer a:hover,html:not([data-hour=night]) .page-home .social a:hover{
+  color:#006977;border-color:currentColor
+}
+/* Paired travel prints, with no global tint on the original photographs. */
+html:not([data-hour=night]) .page-home .journey .landscape-shade{
+  background:
+    linear-gradient(180deg,var(--midnight) 0%,#eaf5faab 8%,transparent 31%,transparent 65%,#eaf5facf 88%,var(--midnight) 99%),
+    linear-gradient(93deg,#edf8fafa 0%,#f5fafbcc 23%,#e7f5fa16 57%,transparent 78%)
+}
+html:not([data-hour=night]) .page-home .journey .scene-frame:after{content:none}
+html:not([data-hour=night]) .page-home .journey .scene-caption,html:not([data-hour=night]) .page-home .journey .scene-caption>span{color:var(--ink)}
+html:not([data-hour=night]) .page-home .journey .scene-controls button{
+  color:#173e56;text-shadow:0 1px 4px white;font-weight:530;white-space:nowrap
+}
+html:not([data-hour=night]) .journey .scene-controls button::after{background:#2a566c50}
+html:not([data-hour=night]) .page-home .journey .scene-controls button:is(:hover,[aria-pressed=true]){color:#004856}
+html:not([data-hour=night]) .journey .scene-controls button[aria-pressed=true]::after{background:#006276;box-shadow:0 1px 6px #fff}
+html:not([data-hour=night]) .page-home .scene-status{color:#813911}
+html:not([data-hour=night]) .page-home .social{color:#0a3553}
+html:not([data-hour=night]) .page-home .social-open,html:not([data-hour=night]) .page-home .footer{color:#38556b}
+html:not([data-hour=night]) .page-home .social summary:hover .social-open,html:not([data-hour=night]) .page-home .social-drawer[open] .social-open{color:#034968}
+@media(max-width:1070px),(max-height:540px){
+  .over-sky [data-home-light]{padding:0;width:44px;height:44px}
+  .over-sky [data-home-light] span{display:none}
+}
+@media (max-width:800px) and (min-height:541px),(max-width:600px) and (orientation:portrait){
+  html:not([data-hour=night]) .over-sky::before{height:calc(124px + var(--safe-y))}
+  .over-sky [data-home-light]{min-width:40px;width:40px;height:40px}
+}
+@media (max-width:799px){
+  html:not([data-hour=night]) .court-stop::after{
+    background:linear-gradient(180deg,var(--midnight),transparent 23%,transparent 55%,var(--midnight) 98%)
+  }
+  html:not([data-hour=night]) .page-home .journey .landscape-shade{
+    background:
+      linear-gradient(180deg,var(--midnight),transparent 27%,transparent 59%,#eaf5fadd 88%,var(--midnight) 99%),
+      radial-gradient(ellipse 88% 41% at 13% 50%,#f4fcffe0 12%,#eaf6fcc9 46%,transparent 98%)
+  }
+}
+@media (max-height:540px) and (orientation:landscape){
+  .over-sky [data-home-light]{min-width:37px;width:37px;height:37px}
+  .over-sky .head-actions{gap:6px}
+}
+@media(max-width:540px) and (orientation:landscape){
+  .over-sky .hello{font-size:9.5px;line-height:1.3;max-width:51%}
+  .over-sky .hello p[lang=en]{font-size:9px}
+  .over-sky .head-actions{gap:3px}
+  .over-sky .identity .signature{display:none}
+  .over-sky .hello{left:44%}
+}
+@media(max-aspect-ratio:5/4){
+  html:not([data-hour=night]) .cabin-lens::after{
+    background:linear-gradient(180deg,#e6f6ff8c,transparent 15%),
+      radial-gradient(ellipse 49% 19% at 64% 29%,#f4fcff85,transparent)
+  }
+}
+@media(max-aspect-ratio:17/25){
+  html:not([data-hour=night]) .cabin-lens::after{
+    background:linear-gradient(180deg,#eaf8ffc4,transparent 18%),
+      radial-gradient(ellipse 64% 18% at 50% 26%,#e8faff99,transparent)
+  }
+  html:not([data-hour=night]) .window-haze{height:21%}
+}
+@media(max-width:430px){
+  .stop-heading [data-home-light]{padding:0;min-width:38px;width:38px;height:38px}
+  .stop-heading [data-home-light] span{display:none}
+  .stop-heading [data-home-light] .ico{width:18px;height:18px}
+  html:not([data-hour=night]) .page-home .journey .scene-controls button{padding-inline:5px}
+}
+@media(max-width:356px){
+  .over-sky .head-actions{gap:5px}
+  .page-home .stop-heading{gap:7px}
+  .page-home .stop-heading small{gap:.55em}
+  .page-home .stop-heading small:before{width:21px}
+}
+@media(prefers-contrast:more){
+  html:not([data-hour=night]) .court-stop .profile-info,html:not([data-hour=night]) .journey-content,html:not([data-hour=night]) .page-home .journey .scene-bar{background:#f6fbfff5}
+}
